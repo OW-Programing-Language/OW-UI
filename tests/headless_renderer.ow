@@ -1,0 +1,31 @@
+import "@flow/src/App.ow"
+import "@graphics/src/graphics/renderer/api/RendererApi.ow"
+import "@graphics/src/graphics/renderer/headless/HeadlessRenderer.ow"
+import "@graphics/src/graphics/shader/api/ShaderApi.ow"
+import "@graphics/src/graphics/shader/headless/HeadlessShader.ow"
+import "@graphics/src/graphics/mesh/api/MeshApi.ow"
+import "@graphics/src/graphics/mesh/headless/HeadlessMesh.ow"
+import "../src/ui/Ui.ow"
+import "../src/ui/UiModule.ow"
+
+main:
+  set app: new App()
+  call: app.use(new UiModule(320,240))
+  call: app.use_native_as(Graphics.HeadlessRenderer, "GRAPHICS_RENDERER")
+  call: app.use_native_as(Graphics.HeadlessShader, "GRAPHICS_SHADER")
+  call: app.use_native_as(Graphics.HeadlessMesh, "GRAPHICS_MESH")
+  call: assert(app.boot() == 1)
+  set canvas: app.service("ui.canvas")
+  set pointer: app.service("ui.pointer")
+  set renderer: new UiRenderer(app.service("renderer"), app.service("shader"), app.service("mesh"))
+  set theme: new UiTheme()
+  call: canvas.add("panel", "", 0,0,320,240)
+  call: canvas.add("button", "Start", 10,10,120,40)
+  set id: canvas.add("progress", "", 10,60,120,10)
+  call: canvas.widget(id).set_value(0.5)
+  call: assert(renderer.open() == 1)
+  call: assert(renderer.draw(canvas, theme, pointer) == 4)
+  call: assert(renderer.close() == 1)
+  call: assert(renderer.draw(canvas, theme, pointer) == 0 - 1)
+  call: assert(app.stop() == 1)
+  print: "PASS: UI renderer headless"

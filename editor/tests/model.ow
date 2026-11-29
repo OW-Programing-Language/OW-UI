@@ -1,0 +1,35 @@
+import "../src/EditorEvents.ow"
+
+main:
+  set world: editor_world()
+  set editor: editor_state()
+  set ui: native_ui_canvas(960,600)
+  set labels: array(129,"")
+  set controls: editor_controls(ui,labels)
+  set pointer: native_ui_pointer()
+  call: editor_sync(world,editor,ui,controls)
+  call: editor_event(world,editor,ui,labels,controls,pointer,50,160,1)
+  call: editor_event(world,editor,ui,labels,controls,pointer,50,160,0)
+  if: editor[0] != 2
+    return: 1
+  set b: engine_base(2)
+  call: native_ui_set_value(ui,controls[3],500)
+  call: editor_inspect(world,editor,ui,controls,controls[3])
+  if: world[b+2] != 0
+    return: 1
+  call: editor_drag(world,editor,400,300,1)
+  call: editor_drag(world,editor,420,290,1)
+  if: world[b+2] != 160
+    return: 1
+  if: world[b+3] != 80
+    return: 1
+  call: editor_drag(world,editor,420,290,0)
+  call: editor_event(world,editor,ui,labels,controls,pointer,480,20,1)
+  call: editor_event(world,editor,ui,labels,controls,pointer,480,20,0)
+  if: editor[1] != 1
+    return: 1
+  if: labels[controls[5]] != "STOP"
+    return: 1
+  if: editor_inspect(world,editor,ui,controls,controls[3]) != 0
+    return: 1
+  print: "PASS: native editor selection, transform, drag and play"

@@ -1,0 +1,42 @@
+import "EditorModel.ow"
+import "Gizmo.ow"
+
+fn editor_inside(x int,y int) -> int:
+  if: x < 190
+    return: 0
+  if: x >= 770
+    return: 0
+  if: y < 48
+    return: 0
+  if: y >= 560
+    return: 0
+  return: 1
+
+fn editor_drag(world array,editor array,x int,y int,down int) -> int:
+  if: down == 0
+    set editor[2]: 0
+    set editor[6]: 0
+    set editor[5]: 0
+    return: 0
+  if: editor[5] == 0
+    set editor[5]: 1
+    if: editor[1] == 0
+      if: editor_inside(x,y) == 1
+        set editor[2]: 1
+        set editor[6]: gizmo_axis(world,editor[0],x,y)
+        set editor[3]: x
+        set editor[4]: y
+  if: editor[2] == 0
+    return: 0
+  set b int: engine_base(editor[0])
+  set dx int: (x-editor[3])*8
+  set dy int: (editor[4]-y)*8
+  if: editor[6] == 1
+    set dy: 0
+  if: editor[6] == 2
+    set dx: 0
+  set world[b+2]: editor_clamp(world[b+2]+dx,0-1200,1200)
+  set world[b+3]: editor_clamp(world[b+3]+dy,0-900,900)
+  set editor[3]: x
+  set editor[4]: y
+  return: 1

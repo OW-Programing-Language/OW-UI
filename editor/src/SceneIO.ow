@@ -1,0 +1,42 @@
+extern fn owedit_scene_begin(path string,save int) -> int
+extern fn owedit_scene_write(value int) -> int
+extern fn owedit_scene_read() -> int
+extern fn owedit_scene_end(commit int) -> int
+
+fn editor_scene_save(world array,path string) -> int:
+  if: owedit_scene_begin(path,1) == 0
+    return: 0
+  set i: 0
+  while: i < len(world)
+    if: owedit_scene_write(world[i]) == 0
+      call: owedit_scene_end(0)
+      return: 0
+    set i: i+1
+  return: owedit_scene_end(1)
+
+fn editor_scene_load(world array,path string) -> int:
+  if: owedit_scene_begin(path,0) == 0
+    return: 0
+  return: editor_scene_read(world)
+
+fn editor_scene_read(world array) -> int:
+  set staged: array(1668,0)
+  set i: 0
+  while: i < len(staged)
+    set v: owedit_scene_read()
+    if: v == 0-2147483647-1
+      call: owedit_scene_end(0)
+      return: 0
+    set staged[i]: v
+    set i: i+1
+  if: owedit_scene_end(1) == 0
+    return: 0
+  if: editor_scene_valid(staged) == 0
+    return: 0
+  set i: 0
+  while: i < len(world)
+    set world[i]: staged[i]
+    set i: i+1
+  return: 1
+
+import "SceneValidation.ow"

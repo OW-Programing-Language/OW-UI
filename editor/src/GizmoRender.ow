@@ -1,0 +1,20 @@
+import "Gizmo.ow"
+import "../../src/native/NativeHost.ow"
+
+fn gizmo_draw(world array,editor array) -> int:
+  if: editor[1] == 1
+    return: 1
+  set p: gizmo_position(world,editor[0])
+  if: p[0] < 250
+    return: 1
+  if: p[0] > 710
+    return: 1
+  if: p[1] < 110
+    return: 1
+  if: p[1] > 510
+    return: 1
+  call: owgfx_rect(p[0],p[1]-2,55,4,16732496)
+  call: owgfx_rect(p[0]+48,p[1]-5,10,10,16732496)
+  call: owgfx_rect(p[0]-2,p[1]-55,4,55,4521796)
+  call: owgfx_rect(p[0]-5,p[1]-58,10,10,4521796)
+  return: owgfx_rect(p[0]-4,p[1]-4,8,8,16777215)

@@ -1,0 +1,44 @@
+# 16 snapshots of the 1668-int world; cursor/count in metadata.
+fn editor_history() -> array:
+  return: array(26688,0)
+
+fn history_copy(world array,history array,slot int,restore int) -> int:
+  set i: 0
+  while: i < len(world)
+    if: restore == 1
+      set world[i]: history[slot*1668+i]
+    else:
+      set history[slot*1668+i]: world[i]
+    set i: i+1
+  return: 1
+
+fn history_record(world array,history array,meta array) -> int:
+  if: meta[1] > 0
+    set i: 0
+    set same: 1
+    while: i < len(world)
+      if: world[i] != history[meta[0]*1668+i]
+        set same: 0
+      set i: i+1
+    if: same == 1
+      return: 0
+    set meta[1]: meta[0]+1
+  if: meta[1] == 16
+    set i: 0
+    while: i < 25020
+      set history[i]: history[i+1668]
+      set i: i+1
+    set meta[1]: 15
+  set meta[0]: meta[1]
+  call: history_copy(world,history,meta[0],0)
+  set meta[1]: meta[1]+1
+  return: 1
+
+fn history_move(world array,history array,meta array,delta int) -> int:
+  set target: meta[0]+delta
+  if: target < 0
+    return: 0
+  if: target >= meta[1]
+    return: 0
+  set meta[0]: target
+  return: history_copy(world,history,target,1)

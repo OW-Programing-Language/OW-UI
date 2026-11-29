@@ -1,0 +1,31 @@
+import "../src/EditorModel.ow"
+import "../src/History.ow"
+import "../src/Gizmo.ow"
+
+main:
+  set world: editor_world()
+  set history: editor_history()
+  set meta: [0,0]
+  set b: engine_base(1)
+  call: history_record(world,history,meta)
+  set world[b+2]: 200
+  call: history_record(world,history,meta)
+  set world[b+2]: 600
+  call: history_record(world,history,meta)
+  call: history_move(world,history,meta,0-1)
+  if: world[b+2] != 200
+    return: 1
+  call: history_move(world,history,meta,1)
+  if: world[b+2] != 600
+    return: 1
+  call: history_move(world,history,meta,0-1)
+  set world[b+2]: 100
+  call: history_record(world,history,meta)
+  if: history_move(world,history,meta,1) != 0
+    return: 1
+  set p: gizmo_position(world,1)
+  if: gizmo_axis(world,1,p[0]+20,p[1]) != 1
+    return: 1
+  if: gizmo_axis(world,1,p[0],p[1]-20) != 2
+    return: 1
+  print: "PASS: editor history and axis hit testing"

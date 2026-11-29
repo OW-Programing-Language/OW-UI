@@ -1,0 +1,50 @@
+import "../src/EditorLifecycle.ow"
+import "../src/EditorSmoke.ow"
+import "../src/EditorModel.ow"
+import "@engine/native-aot/src/PhysicsStep.ow"
+import "@engine/native-aot/src/Render.ow"
+import "@graphics/src/native/Skin.ow"
+import "../../src/native/NativeUi.ow"
+
+main:
+  set life: flow_native_lifecycle()
+  set plan: editor_plan()
+  if: editor_boot(life,plan) == 0
+    return: 1
+  set world: engine_world()
+  set names: array(17,"")
+  set ticks: array(17,0)
+  set scene: engine_scene_add(world,names,"Integration")
+  set entity: engine_spawn(world,scene,0-900,600,0-2500)
+  set physics: physics_world()
+  call: physics_body(world,physics,entity,1,100)
+  call: engine_cube(world,entity,100,255)
+  call: physics_step(world,ticks,physics,0-9800,0)
+  if: world[engine_base(entity)+3] >= 600
+    call: owui_require(0)
+  if: engine_render(world,0) != 1
+    call: owui_require(0)
+  set mesh: owgfx_mesh_new(3,3)
+  call: owui_require(owgfx_mesh_vertex(mesh,0,0-900,0-800,0,0,0))
+  call: owui_require(owgfx_mesh_vertex(mesh,1,900,0-800,0,1000,0))
+  call: owui_require(owgfx_mesh_vertex(mesh,2,0,900,0,500,1000))
+  call: owui_require(owgfx_mesh_index(mesh,0,0))
+  call: owui_require(owgfx_mesh_index(mesh,1,1))
+  call: owui_require(owgfx_mesh_index(mesh,2,2))
+  set tex: owgfx_texture_new(2,2,16711680)
+  set mat: owgfx_material_new(tex,16777215)
+  call: owui_require(owgfx_mesh_draw(mesh,mat,0,0,0-2000,1000))
+  call: owui_require(owedit_pixel(480,300,16711680))
+  set ui: native_ui_canvas(960,600)
+  set labels: array(129,"")
+  set pointer: native_ui_pointer()
+  set theme: native_ui_theme()
+  call: native_ui_add(ui,labels,2,"A",10,10,30,25)
+  if: native_ui_draw(ui,labels,pointer,theme) != 1
+    call: owui_require(0)
+  call: owui_require(owedit_pixel(21,13,theme[7]))
+  call: owgfx_material_destroy(mat)
+  call: owgfx_texture_destroy(tex)
+  call: owgfx_mesh_destroy(mesh)
+  call: editor_stop(life,plan)
+  print: "PASS: compiler, flOW, ECS physics, Graphics assets and UI integration"

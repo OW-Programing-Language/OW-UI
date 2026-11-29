@@ -1,0 +1,32 @@
+import "../../src/native/NativeCore.ow"
+
+# Controls: first three hierarchy rows, position, scale, play, status.
+fn editor_controls(ui array,labels string_array) -> array:
+  call: native_ui_add(ui,labels,1,"",0,0,960,48)
+  call: native_ui_add(ui,labels,1,"OW EDITOR",10,8,172,32)
+  call: native_ui_add(ui,labels,1,"",0,48,190,552)
+  call: native_ui_add(ui,labels,1,"HIERARCHY",8,58,174,32)
+  set a: native_ui_add(ui,labels,3,"CUBE A",8,104,174,36)
+  set b: native_ui_add(ui,labels,3,"CUBE B",8,148,174,36)
+  set c: native_ui_add(ui,labels,3,"CUBE C",8,192,174,36)
+  call: native_ui_add(ui,labels,1,"",770,48,190,552)
+  call: native_ui_add(ui,labels,1,"INSPECTOR",778,58,174,32)
+  call: native_ui_add(ui,labels,1,"POSITION X",778,110,174,28)
+  set x: native_ui_add(ui,labels,4,"",778,145,174,24)
+  call: native_ui_add(ui,labels,1,"SCALE",778,195,174,28)
+  set scale: native_ui_add(ui,labels,4,"",778,230,174,24)
+  set play: native_ui_add(ui,labels,3,"PLAY",420,8,120,32)
+  call: native_ui_add(ui,labels,1,"",190,560,580,40)
+  set status: native_ui_add(ui,labels,1,"EDIT MODE / DRAG TO MOVE",202,564,556,32)
+  set undo: native_ui_add(ui,labels,2,"UNDO",188,8,90,32)
+  set redo: native_ui_add(ui,labels,2,"REDO",286,8,90,32)
+  set save: native_ui_add(ui,labels,2,"SAVE",560,8,100,32)
+  call: native_ui_add(ui,labels,1,"ASSETS",8,260,174,28)
+  set refresh: native_ui_add(ui,labels,2,"REFRESH",8,292,90,26)
+  set next: native_ui_add(ui,labels,2,"NEXT",104,292,78,26)
+  set r1: native_ui_add(ui,labels,2,"",8,322,174,28)
+  set r2: native_ui_add(ui,labels,2,"",8,354,174,28)
+  set r3: native_ui_add(ui,labels,2,"",8,386,174,28)
+  set r4: native_ui_add(ui,labels,2,"",8,418,174,28)
+  set r5: native_ui_add(ui,labels,2,"",8,450,174,28)
+  return: [a,b,c,x,scale,play,status,undo,redo,save,refresh,next,r1,r2,r3,r4,r5]

@@ -1,0 +1,62 @@
+name: OW Editor native prototype
+on:
+  push:
+    branches: ["feat/editor-prototype", main]
+  pull_request:
+
+jobs:
+  editor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ow-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/ow-lang
+          ref: b1a5078e4a8fa6ca8837dcb3411974b834c68667
+          path: ow-lang
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/OW-Graphics
+          ref: 51315790e33b08ef74f8e6c2a90b69ef922c5e00
+          path: ow-graphics
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: mvn -B -q -f ow-lang/pom.xml -DskipTests package
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq clang libglfw3-dev libgl1-mesa-dev libgl1-mesa-dri libfreetype6-dev libharfbuzz-dev fonts-dejavu-core xvfb
+      - name: Compile editor and verify scene editing and rendering
+        working-directory: ow-ui/editor
+        run: |
+          jar=../../ow-lang/target/OwIDE.jar
+          java -jar "$jar" deps install
+          git diff --exit-code -- dependencies.lock.yml
+          mkdir -p target
+          java -jar "$jar" llvm tests/model.ow target/model.ll
+          clang -fsanitize=address,undefined target/model.ll -o target/model
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./target/model
+          java -jar "$jar" llvm tests/history.ow target/history.ll
+          clang -fsanitize=address,undefined target/history.ll -o target/history
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./target/history
+          java -jar "$jar" llvm tests/scene_io.ow target/scene.ll
+          clang -fsanitize=address,undefined target/scene.ll native/scene.c -o target/scene
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./target/scene
+          bash ../native/build.sh "$jar" tests/browser.ow target/browser native/scene.c native/browser.c
+          ./target/browser
+          bash ../native/build.sh "$jar" tests/gpu.ow target/gpu native/smoke.c
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./target/gpu
+          bash ../native/build.sh "$jar" tests/integration.ow target/integration native/smoke.c
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./target/integration
+          bash ../native/build.sh "$jar" main.ow target/ow-editor native/scene.c native/browser.c native/smoke.c
+          rm -f scene.owscene
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 OW_EDITOR_SMOKE=1 ./target/ow-editor | tee target/editor-smoke.log
+          grep -F 'PASS: complete editor interactive render loop' target/editor-smoke.log
+          test -s scene.owscene
+          ldd target/ow-editor | tee target/native-deps.txt
+          ! grep -Ei 'libjvm|libjava' target/native-deps.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ow-editor-linux-x64
+          path: ow-ui/editor/target/ow-editor

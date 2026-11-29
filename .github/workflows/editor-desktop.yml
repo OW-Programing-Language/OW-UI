@@ -1,0 +1,70 @@
+name: OW Editor desktop execution
+on:
+  push:
+    branches: ["feat/editor-prototype", main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ow-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/ow-lang
+          ref: b1a5078e4a8fa6ca8837dcb3411974b834c68667
+          path: ow-lang
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/OW-Graphics
+          ref: 51315790e33b08ef74f8e6c2a90b69ef922c5e00
+          path: ow-graphics
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: mvn -B -q -f ow-lang/pom.xml -DskipTests package
+      - if: runner.os == 'macOS'
+        run: brew install glfw freetype harfbuzz pkg-config
+      - if: runner.os == 'macOS'
+        run: bash ow-ui/editor/native/macos-glfw.sh
+      - if: runner.os == 'macOS'
+        working-directory: ow-ui/editor
+        run: bash native/desktop-smoke.sh
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          install: mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-glfw mingw-w64-ucrt-x86_64-glew mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-harfbuzz mingw-w64-ucrt-x86_64-binutils
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path ow-ui/editor/target
+      - if: runner.os == 'Windows'
+        uses: f3d-app/install-mesa-windows-action@b78081f8331c5d49d71b221ca13a25fd97dac165 # v3
+        with:
+          path: ${{ github.workspace }}/ow-ui/editor/target
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: if (!(Test-Path ow-ui/editor/target/opengl32.dll)) { throw 'Mesa driver missing' }
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        working-directory: ow-ui/editor
+        run: bash native/desktop-smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ow-editor-desktop-${{ matrix.os }}
+          path: |
+            ow-ui/editor/target/ow-editor*
+            ow-ui/editor/target/editor-smoke.log
+            ow-ui/editor/target/native-deps.txt

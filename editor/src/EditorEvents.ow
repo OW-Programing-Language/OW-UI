@@ -1,0 +1,25 @@
+import "EditorSelection.ow"
+import "EditorDrag.ow"
+
+fn editor_event(world array,editor array,ui array,labels string_array,controls array,pointer array,x int,y int,down int) -> int:
+  set clicked: native_ui_update(ui,pointer,x,y,down)
+  set i int: 0
+  while: i < 3
+    if: clicked == controls[i]
+      call: editor_select(world,editor,ui,controls,i+1)
+    set i: i+1
+  if: clicked == controls[5]
+    set editor[1]: 1-editor[1]
+    if: editor[1] == 1
+      set labels[controls[5]]: "STOP"
+      set labels[controls[6]]: "PLAY MODE"
+    else:
+      set labels[controls[5]]: "PLAY"
+      set labels[controls[6]]: "EDIT MODE / DRAG TO MOVE"
+    call: native_ui_enabled(ui,controls[3],1-editor[1])
+    call: native_ui_enabled(ui,controls[4],1-editor[1])
+    call: editor_sync(world,editor,ui,controls)
+  call: editor_inspect(world,editor,ui,controls,pointer[4])
+  if: editor_drag(world,editor,x,y,down) == 1
+    call: editor_sync(world,editor,ui,controls)
+  return: 1

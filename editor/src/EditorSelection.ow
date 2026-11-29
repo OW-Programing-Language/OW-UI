@@ -1,0 +1,36 @@
+import "EditorModel.ow"
+import "EditorPanels.ow"
+
+fn editor_sync(world array,editor array,ui array,controls array) -> int:
+  set id int: editor[0]
+  if: engine_exists(world,id) == 0
+    return: 0
+  set i int: 0
+  while: i < 3
+    if: i+1 == id
+      call: native_ui_set_value(ui,controls[i],1000)
+    else:
+      call: native_ui_set_value(ui,controls[i],0)
+    set i: i+1
+  set b int: engine_base(id)
+  call: native_ui_set_value(ui,controls[3],(world[b+2]+1200)*1000/2400)
+  call: native_ui_set_value(ui,controls[4],(world[b+11]-200)*1000/600)
+  return: 1
+
+fn editor_select(world array,editor array,ui array,controls array,id int) -> int:
+  if: engine_exists(world,id) == 0
+    return: 0
+  set editor[0]: id
+  return: editor_sync(world,editor,ui,controls)
+
+fn editor_inspect(world array,editor array,ui array,controls array,changed int) -> int:
+  if: editor[1] == 1
+    return: 0
+  set b int: engine_base(editor[0])
+  if: changed == controls[3]
+    set world[b+2]: native_ui_value(ui,changed)*2400/1000-1200
+    return: 1
+  if: changed == controls[4]
+    set world[b+11]: 200+native_ui_value(ui,changed)*600/1000
+    return: 1
+  return: 0

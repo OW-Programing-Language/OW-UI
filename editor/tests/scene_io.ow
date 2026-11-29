@@ -1,0 +1,25 @@
+import "../src/EditorModel.ow"
+import "../src/SceneIO.ow"
+
+main:
+  set world: editor_world()
+  set b: engine_base(1)
+  set initial: world[b+2]
+  if: editor_scene_save(world,"target/roundtrip.owscene") != 1
+    return: 1
+  set world[b+2]: 123
+  if: editor_scene_load(world,"target/roundtrip.owscene") != 1
+    return: 1
+  if: world[b+2] != initial
+    return: 1
+  set bad: editor_world()
+  set bad[0]: 99
+  if: editor_scene_save(bad,"target/invalid.owscene") != 1
+    return: 1
+  if: editor_scene_load(world,"target/invalid.owscene") != 0
+    return: 1
+  if: world[0] != 3
+    return: 1
+  if: editor_scene_load(world,"target/missing.owscene") != 0
+    return: 1
+  print: "PASS: scene roundtrip and transactional rejection"

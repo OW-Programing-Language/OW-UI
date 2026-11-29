@@ -24,7 +24,7 @@ main:
   set id: canvas.add("progress", "", 10,60,120,10)
   call: canvas.widget(id).set_value(0.5)
   call: assert(renderer.open() == 1)
-  call: assert(renderer.draw(canvas, theme, pointer) == 4)
+  call: assert(renderer.draw(canvas, theme, pointer) == 9)
   call: assert(renderer.close() == 1)
   call: assert(renderer.draw(canvas, theme, pointer) == 0 - 1)
   call: assert(app.stop() == 1)

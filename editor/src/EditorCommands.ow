@@ -1,0 +1,40 @@
+import "History.ow"
+import "Browser.ow"
+import "EditorSelection.ow"
+
+# Meta: history cursor/count, prior mouse state, asset page, prior play state.
+fn editor_commands(world array,editor array,ui array,labels string_array,controls array,pointer array,history array,meta array,down int) -> int:
+  set clicked: pointer[3]
+  if: editor[1] == 0
+    if: clicked == controls[7]
+      call: history_move(world,history,meta,0-1)
+      call: editor_sync(world,editor,ui,controls)
+    else:
+      if: clicked == controls[8]
+        call: history_move(world,history,meta,1)
+        call: editor_sync(world,editor,ui,controls)
+      else:
+        if: clicked == controls[9]
+          if: editor_scene_save(world,"scene.owscene") == 1
+            set labels[controls[6]]: "SCENE SAVED"
+            call: owedit_assets_refresh()
+        set i: 0
+        while: i < 5
+          if: clicked == controls[12+i]
+            if: browser_load(world,meta[3]*5+i) == 1
+              set labels[controls[6]]: "SCENE LOADED"
+              call: editor_sync(world,editor,ui,controls)
+          set i: i+1
+        if: down == 0
+          if: meta[2] == 1
+            call: history_record(world,history,meta)
+  if: clicked == controls[10]
+    set meta[3]: 0
+    call: owedit_assets_refresh()
+  if: clicked == controls[11]
+    if: (meta[3]+1)*5 < owedit_assets_count()
+      set meta[3]: meta[3]+1
+    else:
+      set meta[3]: 0
+  set meta[2]: down
+  return: 1

@@ -1,0 +1,14 @@
+# Input service uses NDC; canvas uses top-left logical pixels.
+class UiGraphicsInput:
+  field input
+
+  fn new(input):
+    set this.input: input
+
+  fn update(canvas, pointer):
+    set position: this.input.cursor_ndc()
+    if: len(position) != 2
+      return: 0
+    set x: (position[0] + 1.0) * canvas.width / 2.0
+    set y: (1.0 - position[1]) * canvas.height / 2.0
+    return: pointer.update(canvas, x, y, this.input.mouse_button_down("LEFT"))

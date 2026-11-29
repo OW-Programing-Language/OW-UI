@@ -1,0 +1,26 @@
+import "NativeTheme.ow"
+import "NativeHost.ow"
+
+fn native_ui_draw(state array,labels string_array,pointer array,theme array) -> int:
+  set id int: 1
+  set count int: 0
+  while: id <= state[0]
+    set b int: native_ui_base(id)
+    if: state[b+5] == 1
+      set x int: state[b+1]
+      set y int: state[b+2]
+      set w int: state[b+3]
+      set h int: state[b+4]
+      if: owui_rect(x,y,w,h,native_ui_color(state,pointer,theme,id)) == 0
+        return: 0 - 1
+      set count: count + 1
+      if: state[b] >= 4
+        set fill int: w*state[b+7]/1000
+        if: fill > 0
+          if: owui_rect(x,y,fill,h,theme[6]) == 0
+            return: 0 - 1
+          set count: count + 1
+      if: owui_text(labels[id],x,y,w,h,theme[7]) == 0
+        return: 0 - 1
+    set id: id + 1
+  return: count

@@ -1,0 +1,33 @@
+import "src/EditorEvents.ow"
+import "src/EditorLifecycle.ow"
+import "@engine/native-aot/src/Render.ow"
+import "../src/native/NativeUi.ow"
+
+main:
+  set life: flow_native_lifecycle()
+  set plan: editor_plan()
+  if: editor_boot(life,plan) == 0
+    return: 1
+  set world: editor_world()
+  set editor: editor_state()
+  set ticks: array(17,0)
+  set ui: native_ui_canvas(960,600)
+  set labels: array(129,"")
+  set pointer: native_ui_pointer()
+  set theme: native_ui_theme()
+  set controls: editor_controls(ui,labels)
+  call: editor_sync(world,editor,ui,controls)
+  while: owgfx_poll() == 1
+    set elapsed: owgfx_frame_ms()
+    call: editor_event(world,editor,ui,labels,controls,pointer,owgfx_mouse_x(),owgfx_mouse_y(),owgfx_mouse_down())
+    if: editor[1] == 1
+      call: engine_update(world,ticks,elapsed)
+      call: editor_sync(world,editor,ui,controls)
+    if: engine_render(world,1053465) < 0
+      call: editor_stop(life,plan)
+      return: 1
+    if: native_ui_draw(ui,labels,pointer,theme) < 0
+      call: editor_stop(life,plan)
+      return: 1
+    call: owgfx_present()
+  call: editor_stop(life,plan)

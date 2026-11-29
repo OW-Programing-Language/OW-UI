@@ -12,7 +12,7 @@ jar="$1"; source="$2"; out="$3"; shift 3
 mkdir -p "$(dirname "$out")"
 java -jar "$jar" llvm "$source" "$tmp/main.ll"
 case "$(uname -s)" in
-  Darwin) read -r -a flags <<< "$(pkg-config --cflags --libs glfw3 freetype2 harfbuzz)"; flags+=(-framework OpenGL) ;;
+  Darwin) read -r -a flags <<< "$(pkg-config --cflags --libs glfw3 freetype2 harfbuzz)"; flags+=(-framework OpenGL -DGL_SILENCE_DEPRECATION) ;;
   MSYS*|MINGW*|UCRT*) read -r -a flags <<< "$(pkg-config --cflags --libs glfw3 glew freetype2 harfbuzz)"; flags+=(-lopengl32) ;;
   *) read -r -a flags <<< "$(pkg-config --cflags --libs glfw3 gl freetype2 harfbuzz)" ;;
 esac

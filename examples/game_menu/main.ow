@@ -1,0 +1,49 @@
+import "@flow/src/App.ow"
+import "@graphics/src/graphics/window/api/WindowApi.ow"
+import "@graphics/src/graphics/window/infra/GlfwWindow.ow"
+import "@graphics/src/graphics/input/api/InputApi.ow"
+import "@graphics/src/graphics/input/infra/GlfwInput.ow"
+import "@graphics/src/graphics/renderer/api/RendererApi.ow"
+import "@graphics/src/graphics/renderer/opengl/OpenGLRenderer.ow"
+import "@graphics/src/graphics/shader/api/ShaderApi.ow"
+import "@graphics/src/graphics/shader/opengl/OpenGLShader.ow"
+import "@graphics/src/graphics/mesh/api/MeshApi.ow"
+import "@graphics/src/graphics/mesh/opengl/OpenGLMesh.ow"
+import "../../src/ui/Ui.ow"
+
+main:
+  set app: new App()
+  call: app.use_native_as(Graphics.GlfwWindow, "GRAPHICS_WINDOW")
+  call: app.use_native_as(Graphics.GlfwInput, "GRAPHICS_INPUT")
+  call: app.use_native_as(Graphics.OpenGLRenderer, "GRAPHICS_RENDERER")
+  call: app.use_native_as(Graphics.OpenGLShader, "GRAPHICS_SHADER")
+  call: app.use_native_as(Graphics.OpenGLMesh, "GRAPHICS_MESH")
+  call: assert(app.boot() == 1)
+  set window GRAPHICS_WINDOW: app.service("window")
+  set input GRAPHICS_INPUT: app.service("input")
+  set graphics GRAPHICS_RENDERER: app.service("renderer")
+  call: assert(window.open(640,480,"OW UI / Game menu") == 1)
+  set canvas: new UiCanvas(640,480)
+  set pointer: new UiPointer()
+  set controls: new UiGraphicsInput(input)
+  set theme: new UiTheme()
+  set renderer: new UiRenderer(graphics, app.service("shader"), app.service("mesh"))
+  call: canvas.add("panel", "", 160,90,320,300)
+  set start: canvas.add("button", "Start", 190,120,260,50)
+  call: canvas.add("toggle", "Music", 190,185,260,40)
+  set volume: canvas.add("slider", "Volume", 190,245,260,30)
+  set progress: canvas.add("progress", "", 190,300,260,15)
+  call: canvas.widget(volume).set_value(0.5)
+  call: assert(renderer.open() == 1)
+  while: window.should_close() == 0
+    call: window.poll()
+    if: input.escape_pressed() == 1
+      call: window.request_close()
+    if: controls.update(canvas,pointer) == start
+      print: "Start clicked"
+    call: canvas.widget(progress).set_value(canvas.widget(volume).value)
+    call: graphics.clear(8,12,20)
+    call: assert(renderer.draw(canvas,theme,pointer) >= 0)
+    call: window.present()
+  call: renderer.close()
+  call: app.stop()

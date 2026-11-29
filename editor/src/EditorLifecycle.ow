@@ -1,5 +1,6 @@
 import "@flow/src/native/Flow.ow"
 import "../../src/native/NativeHost.ow"
+extern fn owedit_prepare() -> int
 
 fn editor_plan() -> array:
   set graph: flow_native_graph()
@@ -24,6 +25,7 @@ fn editor_stop(life array,plan array) -> int:
   return: 1
 
 fn editor_boot(life array,plan array) -> int:
+  call: owedit_prepare()
   if: flow_native_begin(life,plan) == 0
     return: 0
   while: flow_native_next_start(life,plan) > 0

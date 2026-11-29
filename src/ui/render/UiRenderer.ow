@@ -1,13 +1,16 @@
 import "UiQuad.ow"
+import "../font/UiText.ow"
 
 # Final overlay pass; never clears the framebuffer.
 class UiRenderer:
   field graphics
   field quad
+  field text
 
   fn new(renderer, shaders, meshes):
     set this.graphics: renderer
     set this.quad: new UiQuad(renderer, shaders, meshes)
+    set this.text: new UiText()
 
   fn open():
     return: this.quad.open()
@@ -40,5 +43,9 @@ class UiRenderer:
             if: this.quad.draw(canvas, r.x, r.y, r.width*w.value, r.height, theme.fill) == 0
               return: 0 - 1
             set count: count + 1
+        set letters: this.text.draw(this.quad, canvas, r, w.label, theme.text_color)
+        if: letters < 0
+          return: 0 - 1
+        set count: count + letters
       set id: id + 1
     return: count

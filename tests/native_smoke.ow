@@ -9,23 +9,33 @@ main:
   set a: native_ui_add(state,labels,2,"A",10,10,30,25)
   set t: native_ui_add(state,labels,3,"Toggle",10,45,120,30)
   set s: native_ui_add(state,labels,4,"",10,90,100,20)
-  call: owui_require(a == 1)
-  call: owui_require(native_ui_add(state,labels,2,"",0,0,0,10) == 0)
-  call: owui_require(native_ui_hit(state,10,10) == a)
-  call: owui_require(native_ui_hit(state,40,10) == 0)
+  if: a != 1
+    call: owui_require(0)
+  if: native_ui_add(state,labels,2,"",0,0,0,10) != 0
+    call: owui_require(0)
+  if: native_ui_hit(state,10,10) != a
+    call: owui_require(0)
+  if: native_ui_hit(state,40,10) != 0
+    call: owui_require(0)
   call: native_ui_update(state,pointer,20,20,1)
-  call: owui_require(native_ui_update(state,pointer,20,20,0) == a)
+  if: native_ui_update(state,pointer,20,20,0) != a
+    call: owui_require(0)
   call: native_ui_update(state,pointer,20,60,1)
-  call: owui_require(native_ui_update(state,pointer,20,60,0) == t)
-  call: owui_require(native_ui_value(state,t) == 1000)
+  if: native_ui_update(state,pointer,20,60,0) != t
+    call: owui_require(0)
+  if: native_ui_value(state,t) != 1000
+    call: owui_require(0)
   call: native_ui_update(state,pointer,60,95,1)
-  call: owui_require(native_ui_value(state,s) == 500)
+  if: native_ui_value(state,s) != 500
+    call: owui_require(0)
   call: native_ui_update(state,pointer,200,95,1)
-  call: owui_require(native_ui_value(state,s) == 1000)
+  if: native_ui_value(state,s) != 1000
+    call: owui_require(0)
   call: native_ui_update(state,pointer,200,95,0)
   call: native_ui_set_value(state,s,500)
   call: owui_require(owui_begin(0))
-  call: owui_require(native_ui_draw(state,labels,pointer,theme) == 4)
+  if: native_ui_draw(state,labels,pointer,theme) != 4
+    call: owui_require(0)
   # A at x=17,y=12, scale=3. First row 01110: x=20..28 is white.
   call: owui_require(owui_pixel(21,13,theme[7]))
   call: owui_require(owui_pixel(17,13,theme[1]))

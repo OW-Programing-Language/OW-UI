@@ -1,4 +1,5 @@
 import "../src/EditorLifecycle.ow"
+import "../src/EditorSmoke.ow"
 import "../src/EditorModel.ow"
 import "@engine/native-aot/src/PhysicsStep.ow"
 import "@engine/native-aot/src/Render.ow"
@@ -33,7 +34,7 @@ main:
   set tex: owgfx_texture_new(2,2,16711680)
   set mat: owgfx_material_new(tex,16777215)
   call: owui_require(owgfx_mesh_draw(mesh,mat,0,0,0-2000,1000))
-  call: owui_require(owgfx_pixel(480,300,16711680))
+  call: owui_require(owedit_pixel(480,300,16711680))
   set ui: native_ui_canvas(960,600)
   set labels: array(129,"")
   set pointer: native_ui_pointer()
@@ -41,7 +42,7 @@ main:
   call: native_ui_add(ui,labels,2,"A",10,10,30,25)
   if: native_ui_draw(ui,labels,pointer,theme) != 1
     call: owui_require(0)
-  call: owui_require(owgfx_pixel(21,13,theme[7]))
+  call: owui_require(owedit_pixel(21,13,theme[7]))
   call: owgfx_material_destroy(mat)
   call: owgfx_texture_destroy(tex)
   call: owgfx_mesh_destroy(mesh)

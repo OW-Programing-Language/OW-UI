@@ -1,0 +1,12 @@
+format: 1
+dependencies:
+  - name: "flow"
+    repository: "github"
+    path: "OW-Programing-Language/flOW---OW-Modular-Framework"
+    version: "6d91239698e88994ac6057ea46a176fe79394acb"
+    commit: "6d91239698e88994ac6057ea46a176fe79394acb"
+  - name: "graphics"
+    repository: "github"
+    path: "OW-Programing-Language/OW-Graphics"
+    version: "46aee21b726ef41573049f5d7657870970b41b8b"
+    commit: "46aee21b726ef41573049f5d7657870970b41b8b"

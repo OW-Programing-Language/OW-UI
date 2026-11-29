@@ -17,6 +17,9 @@ fn editor_scene_save(world array,path string) -> int:
 fn editor_scene_load(world array,path string) -> int:
   if: owedit_scene_begin(path,0) == 0
     return: 0
+  return: editor_scene_read(world)
+
+fn editor_scene_read(world array) -> int:
   set staged: array(1668,0)
   set i: 0
   while: i < len(staged)

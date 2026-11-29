@@ -1,7 +1,7 @@
 name: OW Editor native prototype
 on:
   push:
-    branches: ["feat/editor-prototype"]
+    branches: ["feat/editor-prototype", main]
   pull_request:
 
 jobs:

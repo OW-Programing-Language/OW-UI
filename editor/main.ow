@@ -1,4 +1,5 @@
 import "src/EditorEvents.ow"
+import "src/EditorSmoke.ow"
 import "src/EditorCommands.ow"
 import "src/GizmoRender.ow"
 import "src/EditorLifecycle.ow"
@@ -23,10 +24,15 @@ main:
   set meta: [0,0,0,0,0]
   call: history_record(world,history,meta)
   call: owedit_assets_refresh()
+  set smoke: owedit_smoke_mode()
+  set frame: 0
   while: owgfx_poll() == 1
     set elapsed: owgfx_frame_ms()
-    call: editor_event(world,editor,ui,labels,controls,pointer,owgfx_mouse_x(),owgfx_mouse_y(),owgfx_mouse_down())
-    call: editor_commands(world,editor,ui,labels,controls,pointer,history,meta,owgfx_mouse_down())
+    set input: [owgfx_mouse_x(),owgfx_mouse_y(),owgfx_mouse_down()]
+    if: smoke == 1
+      set input: editor_smoke_input(frame)
+    call: editor_event(world,editor,ui,labels,controls,pointer,input[0],input[1],input[2])
+    call: editor_commands(world,editor,ui,labels,controls,pointer,history,meta,input[2])
     if: editor[1] == 1
       call: engine_update(world,ticks,elapsed)
       call: editor_sync(world,editor,ui,controls)
@@ -38,5 +44,13 @@ main:
       return: 1
     call: gizmo_draw(world,editor)
     call: browser_draw(meta[3])
-    call: owgfx_present()
+    if: smoke == 1
+      call: editor_smoke_check(world,editor,theme,frame)
+    call: owui_require(owgfx_present())
+    set frame: frame+1
+    if: smoke == 1
+      if: frame == 14
+        call: editor_stop(life,plan)
+        print: "PASS: complete editor interactive render loop"
+        return: 0
   call: editor_stop(life,plan)

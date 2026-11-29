@@ -1,5 +1,6 @@
 import "SceneIO.ow"
 import "../../src/native/NativeHost.ow"
+import "../../src/ui/font/Font.ow"
 
 extern fn owedit_assets_refresh() -> int
 extern fn owedit_assets_count() -> int

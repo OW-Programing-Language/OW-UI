@@ -2,10 +2,13 @@ import "@graphics/src/native/Graphics.ow"
 
 extern fn owui_text_utf8(label string,x int,y int,w int,h int,rgb int) -> int
 extern fn owui_require(ok int) -> int
+extern fn owui_font_open(path string) -> int
+extern fn owui_font_close() -> int
 
 fn owui_open(width int,height int) -> int:
   return: owgfx_open(width,height,"OW UI / Native LLVM")
 fn owui_close() -> int:
+  call: owui_font_close()
   return: owgfx_close()
 fn owui_poll() -> int:
   return: owgfx_poll()

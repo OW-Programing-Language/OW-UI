@@ -1,0 +1,39 @@
+import "UiRect.ow"
+
+# Supported kinds: panel, button, toggle, slider, progress.
+class UiWidget:
+  field kind
+  field label
+  field rect
+  field visible
+  field enabled
+  field value
+
+  fn new(kind, label, rect):
+    set this.kind: kind
+    set this.label: label
+    set this.rect: rect
+    set this.visible: 1
+    set this.enabled: 1
+    set this.value: 0.0
+
+  fn interactive():
+    if: this.visible == 0
+      return: 0
+    if: this.enabled == 0
+      return: 0
+    if: this.kind == "button"
+      return: 1
+    if: this.kind == "toggle"
+      return: 1
+    if: this.kind == "slider"
+      return: 1
+    return: 0
+
+  fn set_value(value):
+    if: value < 0.0
+      set value: 0.0
+    if: value > 1.0
+      set value: 1.0
+    set this.value: value
+    return: 1

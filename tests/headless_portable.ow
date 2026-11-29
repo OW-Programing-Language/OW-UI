@@ -1,0 +1,31 @@
+import "@flow/src/App.ow"
+import "@graphics/src/graphics/renderer/api/RendererApi.ow"
+import "@graphics/src/graphics/renderer/headless/HeadlessRenderer.ow"
+import "@graphics/src/graphics/shader/api/ShaderApi.ow"
+import "@graphics/src/graphics/shader/headless/HeadlessShader.ow"
+import "@graphics/src/graphics/mesh/api/MeshApi.ow"
+import "@graphics/src/graphics/mesh/headless/HeadlessMesh.ow"
+import "../src/ui/render/PortableView.ow"
+
+main:
+  set app: new App()
+  call: app.use_native_as(Graphics.HeadlessRenderer,"GRAPHICS_RENDERER")
+  call: app.use_native_as(Graphics.HeadlessShader,"GRAPHICS_SHADER")
+  call: app.use_native_as(Graphics.HeadlessMesh,"GRAPHICS_MESH")
+  call: assert(app.boot() == 1)
+  set state: native_ui_canvas(320,240)
+  set labels: array(129,"")
+  set pointer: native_ui_pointer()
+  set palette: native_ui_theme()
+  set button: native_ui_add(state,labels,2,"A",10,10,40,30)
+  call: native_ui_update(state,pointer,20,20,1)
+  call: assert(native_ui_update(state,pointer,20,20,0) == button)
+  set view: new PortableView(app.service("renderer"),app.service("shader"),app.service("mesh"),320,240)
+  call: assert(view.open() == 1)
+  call: assert(view.draw(state,labels,pointer,palette) == 2)
+  call: assert(view.canvas.widget(button).label == "A")
+  call: native_ui_visible(state,button,0)
+  call: assert(view.draw(state,labels,pointer,palette) == 0)
+  call: assert(view.close() == 1)
+  call: assert(app.stop() == 1)
+  print: "PASS: portable UI core interpreted renderer"

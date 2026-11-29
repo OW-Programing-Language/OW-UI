@@ -1,0 +1,43 @@
+import "NativeHit.ow"
+import "NativeState.ow"
+
+# Pointer record: hovered, captured, down, clicked, changed.
+fn native_ui_pointer() -> array:
+  return: [0,0,0,0,0]
+
+fn native_ui_update(state array, pointer array, x int, y int, down int) -> int:
+  set pointer[3]: 0
+  set pointer[4]: 0
+  set pointer[0]: native_ui_hit(state,x,y)
+  if: down == 1
+    if: pointer[2] == 0
+      set pointer[1]: pointer[0]
+    set id int: pointer[1]
+    if: native_ui_interactive(state,id) == 1
+      set b int: native_ui_base(id)
+      if: state[b] == 4
+        set before int: state[b+7]
+        if: x <= state[b+1]
+          call: native_ui_set_value(state,id,0)
+        else:
+          if: x >= state[b+1]+state[b+3]
+            call: native_ui_set_value(state,id,1000)
+          else:
+            call: native_ui_set_value(state,id,(x-state[b+1])*1000/state[b+3])
+        if: before != state[b+7]
+          set pointer[4]: id
+  else:
+    if: pointer[2] == 1
+      set released int: pointer[1]
+      if: released > 0
+        if: released == pointer[0]
+          set base int: native_ui_base(released)
+          if: state[base] == 2
+            set pointer[3]: released
+          if: state[base] == 3
+            call: native_ui_set_value(state,released,1000-state[base+7])
+            set pointer[3]: released
+            set pointer[4]: released
+    set pointer[1]: 0
+  set pointer[2]: down
+  return: pointer[3]

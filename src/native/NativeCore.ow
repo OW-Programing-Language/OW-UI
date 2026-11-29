@@ -1,0 +1,7 @@
+# Imports only compiler-compatible state, layout, input and font functions.
+# Works with both interpreter and LLVM; rendering backend chosen separately.
+import "NativeCanvas.ow"
+import "NativePointer.ow"
+import "NativeStack.ow"
+import "NativeTheme.ow"
+import "../ui/font/Font.ow"

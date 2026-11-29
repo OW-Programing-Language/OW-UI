@@ -1,0 +1,51 @@
+import "UiQuad.ow"
+import "../font/UiText.ow"
+
+# Final overlay pass; never clears the framebuffer.
+class UiRenderer:
+  field graphics
+  field quad
+  field text
+
+  fn new(renderer, shaders, meshes):
+    set this.graphics: renderer
+    set this.quad: new UiQuad(renderer, shaders, meshes)
+    set this.text: new UiText()
+
+  fn open():
+    return: this.quad.open()
+
+  fn close():
+    return: this.quad.close()
+
+  fn draw(canvas, theme, pointer):
+    if: this.graphics.depth_test(0) == 0
+      return: 0 - 1
+    if: this.graphics.blend(1) == 0
+      return: 0 - 1
+    set id int: 1
+    set count int: 0
+    while: id <= canvas.count
+      set w: canvas.widget(id)
+      if: w.visible == 1
+        set r: w.rect
+        set color: theme.color(w, id, pointer)
+        if: this.quad.draw(canvas, r.x, r.y, r.width, r.height, color) == 0
+          return: 0 - 1
+        set count: count + 1
+        set fills int: 0
+        if: w.kind == "slider"
+          set fills: 1
+        if: w.kind == "progress"
+          set fills: 1
+        if: fills == 1
+          if: w.value > 0.0
+            if: this.quad.draw(canvas, r.x, r.y, r.width*w.value, r.height, theme.fill) == 0
+              return: 0 - 1
+            set count: count + 1
+        set letters: this.text.draw(this.quad, canvas, r, w.label, theme.text_color)
+        if: letters < 0
+          return: 0 - 1
+        set count: count + letters
+      set id: id + 1
+    return: count

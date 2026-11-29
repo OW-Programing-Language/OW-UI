@@ -1,0 +1,27 @@
+import "../src/native/NativeUi.ow"
+
+fn white_pixels(x int,y int,w int,h int) -> int:
+  set count: 0
+  set row: y
+  while: row < y+h
+    set col: x
+    while: col < x+w
+      set count: count+owui_pixel(col,row,16777215)
+      set col: col+1
+    set row: row+1
+  return: count
+
+main:
+  call: owui_require(owui_open(320,240))
+  call: owui_require(owui_font_open("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
+  call: owui_require(owui_begin(0))
+  call: owui_require(owui_text("ÉΩ",10,10,100,36,16777215))
+  call: owui_require(owui_text("مرحبا",10,60,130,36,16777215))
+  if: white_pixels(10,10,100,36) < 20
+    call: owui_require(0)
+  if: white_pixels(10,60,130,36) < 20
+    call: owui_require(0)
+  if: white_pixels(10,46,130,14) != 0
+    call: owui_require(0)
+  call: owui_close()
+  print: "PASS: native Unicode Latin Greek Arabic glyphs"

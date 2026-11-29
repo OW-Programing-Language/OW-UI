@@ -1,0 +1,41 @@
+name: Verify OW Graphics labels
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+jobs:
+  gpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ow-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/ow-lang
+          ref: b1a5078e4a8fa6ca8837dcb3411974b834c68667
+          path: ow-lang
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/OW-Graphics
+          ref: 51315790e33b08ef74f8e6c2a90b69ef922c5e00
+          path: ow-graphics
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: ow-lang/pom.xml
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libgl1 libxcursor1 libxi6 libxrandr2 libxinerama1
+      - run: mvn -B -q -f ow-lang/pom.xml -DskipTests install
+      - run: mvn -B -q -f ow-graphics/native-bridge/pom.xml -DskipTests package dependency:copy-dependencies -DoutputDirectory=target/lib
+      - name: Run real OW Graphics glyph smoke
+        working-directory: ow-ui
+        run: |
+          java -jar ../ow-lang/target/OwIDE.jar deps install
+          cp="../ow-lang/target/OwIDE.jar:../ow-graphics/native-bridge/target/classes:../ow-graphics/native-bridge/target/lib/*"
+          mkdir -p target/gpu-probe
+          javac -cp "$cp" -d target/gpu-probe tests/gpu/PixelProbe.java
+          cp -r tests/gpu/META-INF target/gpu-probe/
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 java -cp "$cp:target/gpu-probe" dev.oreo.Main run tests/gpu/labels.ow

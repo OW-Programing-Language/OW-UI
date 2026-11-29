@@ -1,0 +1,37 @@
+import "@flow/src/App.ow"
+import "@graphics/src/graphics/window/api/WindowApi.ow"
+import "@graphics/src/graphics/window/infra/GlfwWindow.ow"
+import "@graphics/src/graphics/renderer/api/RendererApi.ow"
+import "@graphics/src/graphics/renderer/opengl/OpenGLRenderer.ow"
+import "@graphics/src/graphics/shader/api/ShaderApi.ow"
+import "@graphics/src/graphics/shader/opengl/OpenGLShader.ow"
+import "@graphics/src/graphics/mesh/api/MeshApi.ow"
+import "@graphics/src/graphics/mesh/opengl/OpenGLMesh.ow"
+import "../../src/ui/Ui.ow"
+
+main:
+  set app: new App()
+  call: app.use_native_as(Graphics.GlfwWindow, "GRAPHICS_WINDOW")
+  call: app.use_native_as(Graphics.OpenGLRenderer, "GRAPHICS_RENDERER")
+  call: app.use_native_as(Graphics.OpenGLShader, "GRAPHICS_SHADER")
+  call: app.use_native_as(Graphics.OpenGLMesh, "GRAPHICS_MESH")
+  call: assert(app.boot() == 1)
+  set window GRAPHICS_WINDOW: app.service("window")
+  set graphics GRAPHICS_RENDERER: app.service("renderer")
+  call: assert(window.open(320,240,"OW UI label test") == 1)
+  set canvas: new UiCanvas(320,240)
+  set theme: new UiTheme()
+  set pointer: new UiPointer()
+  set renderer: new UiRenderer(graphics,app.service("shader"),app.service("mesh"))
+  call: canvas.add("button","A",10,10,30,25)
+  call: canvas.add("panel","",50,10,30,25)
+  call: assert(renderer.open() == 1)
+  call: assert(graphics.clear(0,0,0) == 1)
+  call: assert(renderer.draw(canvas,theme,pointer) == 3)
+  call: assert(extension("owui.test.pixel",21,13,255,255,255) == 1)
+  call: assert(extension("owui.test.pixel",17,13,46,77,128) == 1)
+  call: assert(extension("owui.test.pixel",55,15,23,31,46) == 1)
+  call: assert(extension("owui.test.pixel",200,200,0,0,0) == 1)
+  call: assert(renderer.close() == 1)
+  call: assert(app.stop() == 1)
+  print: "PASS: actual OW Graphics glyph and panel pixels"

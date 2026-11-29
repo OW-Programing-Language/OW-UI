@@ -1,0 +1,30 @@
+import "../../src/native/NativeUi.ow"
+
+main:
+  call: owui_require(owui_open(640,480))
+  set state: native_ui_canvas(640,480)
+  set labels: array(129,"")
+  set pointer: native_ui_pointer()
+  set theme: native_ui_theme()
+  call: native_ui_add(state,labels,1,"",160,80,320,320)
+  set title: native_ui_add(state,labels,1,"OW NATIVE UI",190,95,260,32)
+  set start: native_ui_add(state,labels,2,"Start",190,140,260,48)
+  set toggle: native_ui_add(state,labels,3,"Music",190,200,260,40)
+  set volume: native_ui_add(state,labels,4,"Volume",190,260,260,30)
+  set progress: native_ui_add(state,labels,5,"",190,310,260,20)
+  call: native_ui_set_value(state,volume,500)
+  while: owui_poll() == 1
+    set clicked: native_ui_update(state,pointer,owui_mouse_x(),owui_mouse_y(),owui_mouse_down())
+    if: clicked == start
+      set labels[start]: "Started"
+    if: clicked == toggle
+      if: native_ui_value(state,toggle) == 1000
+        set labels[toggle]: "Music ON"
+      else:
+        set labels[toggle]: "Music OFF"
+    call: native_ui_set_value(state,progress,native_ui_value(state,volume))
+    call: owui_require(owui_begin(527380))
+    if: native_ui_draw(state,labels,pointer,theme) < 0
+      call: owui_require(0)
+    call: owui_require(owui_present())
+  call: owui_close()

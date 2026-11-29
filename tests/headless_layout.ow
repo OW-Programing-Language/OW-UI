@@ -1,0 +1,25 @@
+import "../src/ui/Ui.ow"
+
+main:
+  set canvas: new UiCanvas(320, 240)
+  set a: canvas.add("button", "A", 0, 0, 80, 20)
+  set b: canvas.add("toggle", "B", 0, 0, 90, 30)
+  set c: canvas.add("progress", "", 0, 0, 100, 10)
+  set layout: new UiStack()
+  call: assert(layout.arrange(canvas, [a,b,c], 10, 20, 5, 1) == 1)
+  call: assert(canvas.widget(a).rect.y == 20)
+  call: assert(canvas.widget(b).rect.y == 45)
+  call: assert(canvas.widget(c).rect.y == 80)
+  call: assert(layout.arrange(canvas, [a,999], 0, 0, 0, 0) == 0)
+  call: assert(canvas.widget(a).rect.x == 10)
+  call: assert(layout.arrange(canvas, [a,a], 0, 0, 0, 0) == 0)
+  call: assert(layout.arrange(canvas, [a,b,c], 5, 10, 4, 0) == 1)
+  call: assert(canvas.widget(c).rect.x == 183)
+  call: assert(canvas.resize(0, 10) == 0)
+  call: assert(canvas.resize(640, 480) == 1)
+  call: assert(canvas.width == 640)
+  set rect: new UiRect(0, 0, 20, 10)
+  call: assert(rect.contains(0, 0) == 1)
+  call: assert(rect.contains(20, 5) == 0)
+  call: assert(rect.contains(10, 10) == 0)
+  print: "PASS: UI layout"

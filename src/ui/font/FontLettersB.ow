@@ -1,0 +1,28 @@
+fn ui_font_n_z(code int) -> array:
+  if: code == 78
+    return: [17,25,21,19,17,17,17]
+  if: code == 79
+    return: [14,17,17,17,17,17,14]
+  if: code == 80
+    return: [30,17,17,30,16,16,16]
+  if: code == 81
+    return: [14,17,17,17,21,18,13]
+  if: code == 82
+    return: [30,17,17,30,20,18,17]
+  if: code == 83
+    return: [15,16,16,14,1,1,30]
+  if: code == 84
+    return: [31,4,4,4,4,4,4]
+  if: code == 85
+    return: [17,17,17,17,17,17,14]
+  if: code == 86
+    return: [17,17,17,17,17,10,4]
+  if: code == 87
+    return: [17,17,17,21,21,27,17]
+  if: code == 88
+    return: [17,17,10,4,10,17,17]
+  if: code == 89
+    return: [17,17,10,4,4,4,4]
+  if: code == 90
+    return: [31,1,2,4,8,16,31]
+  return: [14,17,1,2,4,0,4]

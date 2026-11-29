@@ -1,0 +1,52 @@
+name: Verify LLVM-native OW UI
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ow-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/ow-lang
+          ref: b1a5078e4a8fa6ca8837dcb3411974b834c68667
+          path: ow-lang
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/OW-Graphics
+          ref: 51315790e33b08ef74f8e6c2a90b69ef922c5e00
+          path: ow-graphics
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: ow-lang/pom.xml
+      - run: mvn -B -q -f ow-lang/pom.xml -DskipTests install
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq clang libglfw3-dev libgl1-mesa-dev libgl1-mesa-dri libfreetype6-dev libharfbuzz-dev fonts-dejavu-core xvfb
+      - name: Compile and run native UI
+        working-directory: ow-ui
+        run: |
+          java -jar ../ow-lang/target/OwIDE.jar deps install
+          git diff --exit-code -- dependencies.lock.yml
+          bash native/build.sh ../ow-lang/target/OwIDE.jar examples/native_menu/main.ow target/native-menu
+          bash native/build.sh ../ow-lang/target/OwIDE.jar tests/native_smoke.ow target/native-smoke
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./target/native-smoke
+          bash native/build.sh ../ow-lang/target/OwIDE.jar tests/native_unicode.ow target/native-unicode
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./target/native-unicode
+          OWUI_SANITIZE=1 bash native/build.sh ../ow-lang/target/OwIDE.jar tests/native_smoke.ow target/native-sanitized
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 ./target/native-sanitized
+          java -jar ../ow-lang/target/OwIDE.jar llvm tests/native_core.ow target/native-core.ll
+          clang -fsanitize=address,undefined target/native-core.ll -o target/native-core
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./target/native-core
+          ldd target/native-menu | tee target/native-deps.txt
+          ! grep -Ei 'libjvm|libjava' target/native-deps.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ow-ui-native-linux-x64
+          path: ow-ui/target/native-menu

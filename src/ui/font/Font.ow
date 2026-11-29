@@ -1,0 +1,24 @@
+import "FontLettersA.ow"
+import "FontLettersB.ow"
+import "FontSymbols.ow"
+
+# ASCII lowercase uses the same uppercase glyphs. Unknown codes use '?'.
+fn ui_font_rows(code int) -> array:
+  if: code >= 97
+    if: code <= 122
+      set code: code - 32
+  if: code >= 65
+    if: code <= 77
+      return: ui_font_a_m(code)
+    if: code <= 90
+      return: ui_font_n_z(code)
+  return: ui_font_symbols(code)
+
+# Scalar ABI for native rasterizers; no OW-managed objects cross the C boundary.
+fn ui_font_row(code int, row int) -> int:
+  if: row < 0
+    return: 0
+  if: row >= 7
+    return: 0
+  set rows: ui_font_rows(code)
+  return: rows[row]

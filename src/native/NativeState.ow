@@ -1,0 +1,36 @@
+import "NativeCanvas.ow"
+
+fn native_ui_set_value(state array, id int, value int) -> int:
+  if: native_ui_exists(state,id) == 0
+    return: 0
+  if: value < 0
+    set value: 0
+  if: value > 1000
+    set value: 1000
+  set state[native_ui_base(id)+7]: value
+  return: 1
+
+fn native_ui_value(state array, id int) -> int:
+  if: native_ui_exists(state,id) == 0
+    return: 0
+  return: state[native_ui_base(id)+7]
+
+fn native_ui_visible(state array, id int, flag int) -> int:
+  if: native_ui_exists(state,id) == 0
+    return: 0
+  if: flag < 0
+    return: 0
+  if: flag > 1
+    return: 0
+  set state[native_ui_base(id)+5]: flag
+  return: 1
+
+fn native_ui_enabled(state array, id int, flag int) -> int:
+  if: native_ui_exists(state,id) == 0
+    return: 0
+  if: flag < 0
+    return: 0
+  if: flag > 1
+    return: 0
+  set state[native_ui_base(id)+6]: flag
+  return: 1

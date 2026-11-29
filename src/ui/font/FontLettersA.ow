@@ -1,0 +1,29 @@
+# Original 5x7 pixel font. Each integer encodes one five-bit row.
+fn ui_font_a_m(code int) -> array:
+  if: code == 65
+    return: [14,17,17,31,17,17,17]
+  if: code == 66
+    return: [30,17,17,30,17,17,30]
+  if: code == 67
+    return: [14,17,16,16,16,17,14]
+  if: code == 68
+    return: [30,17,17,17,17,17,30]
+  if: code == 69
+    return: [31,16,16,30,16,16,31]
+  if: code == 70
+    return: [31,16,16,30,16,16,16]
+  if: code == 71
+    return: [14,17,16,23,17,17,15]
+  if: code == 72
+    return: [17,17,17,31,17,17,17]
+  if: code == 73
+    return: [14,4,4,4,4,4,14]
+  if: code == 74
+    return: [7,2,2,2,18,18,12]
+  if: code == 75
+    return: [17,18,20,24,20,18,17]
+  if: code == 76
+    return: [16,16,16,16,16,16,31]
+  if: code == 77
+    return: [17,27,21,21,17,17,17]
+  return: [14,17,1,2,4,0,4]

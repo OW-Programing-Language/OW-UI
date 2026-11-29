@@ -1,0 +1,43 @@
+# [count,width,height] then 128 records: kind,x,y,w,h,visible,enabled,value.
+# Kinds: 1 panel, 2 button, 3 toggle, 4 slider, 5 progress. Value: 0..1000.
+fn native_ui_canvas(width int, height int) -> array:
+  set state: array(1027, 0)
+  if: width > 0
+    if: height > 0
+      set state[1]: width
+      set state[2]: height
+  return: state
+
+fn native_ui_base(id int) -> int:
+  return: 3 + (id - 1) * 8
+
+fn native_ui_exists(state array, id int) -> int:
+  if: id < 1
+    return: 0
+  if: id > state[0]
+    return: 0
+  return: 1
+
+fn native_ui_add(state array, labels string_array, kind int, label string, x int, y int, w int, h int) -> int:
+  if: kind < 1
+    return: 0
+  if: kind > 5
+    return: 0
+  if: state[0] >= 128
+    return: 0
+  if: w <= 0
+    return: 0
+  if: h <= 0
+    return: 0
+  set id int: state[0] + 1
+  set base int: native_ui_base(id)
+  set state[base]: kind
+  set state[base+1]: x
+  set state[base+2]: y
+  set state[base+3]: w
+  set state[base+4]: h
+  set state[base+5]: 1
+  set state[base+6]: 1
+  set labels[id]: label
+  set state[0]: id
+  return: id

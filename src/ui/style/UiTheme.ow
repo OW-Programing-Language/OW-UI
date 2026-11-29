@@ -1,0 +1,37 @@
+class UiTheme:
+  field panel
+  field normal
+  field hover
+  field active
+  field disabled
+  field track
+  field fill
+  field text_color
+
+  fn new():
+    set this.panel: [0.09, 0.12, 0.18, 1.0]
+    set this.normal: [0.18, 0.30, 0.50, 1.0]
+    set this.hover: [0.24, 0.43, 0.70, 1.0]
+    set this.active: [0.12, 0.55, 0.78, 1.0]
+    set this.disabled: [0.24, 0.26, 0.30, 1.0]
+    set this.track: [0.12, 0.17, 0.24, 1.0]
+    set this.fill: [0.20, 0.74, 0.66, 1.0]
+    set this.text_color: [1.0, 1.0, 1.0, 1.0]
+
+  fn color(w, id, pointer):
+    if: w.kind == "panel"
+      return: this.panel
+    if: w.enabled == 0
+      return: this.disabled
+    if: w.kind == "slider"
+      return: this.track
+    if: w.kind == "progress"
+      return: this.track
+    if: pointer.captured == id
+      return: this.active
+    if: pointer.hovered == id
+      return: this.hover
+    if: w.kind == "toggle"
+      if: w.value >= 0.5
+        return: this.fill
+    return: this.normal

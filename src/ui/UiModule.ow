@@ -1,0 +1,36 @@
+import "@flow/src/App.ow"
+import "core/UiCanvas.ow"
+import "input/UiPointer.ow"
+
+class UiModule(Module):
+  field canvas
+  field pointer
+
+  fn new(width, height):
+    set this.canvas: new UiCanvas(width, height)
+    set this.pointer: new UiPointer()
+
+  fn name():
+    return: "ow.ui"
+
+  fn requires():
+    return: []
+
+  fn register(app):
+    if: app.provide_as("ui.canvas", "UI_CANVAS", this.canvas) == 0
+      return: 0 - 1
+    if: app.provide_as("ui.pointer", "UI_POINTER", this.pointer) == 0
+      return: 0 - 1
+    return: 0
+
+  fn start(app):
+    return: 0
+
+  fn stop(app):
+    return: 0
+
+  fn reload(app):
+    return: 0
+
+  fn on_event(type, payload):
+    return: 0

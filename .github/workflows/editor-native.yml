@@ -45,11 +45,15 @@ jobs:
           ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./target/scene
           bash ../native/build.sh "$jar" tests/browser.ow target/browser native/scene.c native/browser.c
           ./target/browser
-          bash ../native/build.sh "$jar" tests/gpu.ow target/gpu
+          bash ../native/build.sh "$jar" tests/gpu.ow target/gpu native/smoke.c
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./target/gpu
-          bash ../native/build.sh "$jar" tests/integration.ow target/integration
+          bash ../native/build.sh "$jar" tests/integration.ow target/integration native/smoke.c
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./target/integration
-          bash ../native/build.sh "$jar" main.ow target/ow-editor native/scene.c native/browser.c
+          bash ../native/build.sh "$jar" main.ow target/ow-editor native/scene.c native/browser.c native/smoke.c
+          rm -f scene.owscene
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 OW_EDITOR_SMOKE=1 ./target/ow-editor | tee target/editor-smoke.log
+          grep -F 'PASS: complete editor interactive render loop' target/editor-smoke.log
+          test -s scene.owscene
           ldd target/ow-editor | tee target/native-deps.txt
           ! grep -Ei 'libjvm|libjava' target/native-deps.txt
       - uses: actions/upload-artifact@v4

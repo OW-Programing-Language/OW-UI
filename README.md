@@ -10,6 +10,8 @@ Built in OW on top of flOW and OW Graphics. **Phase 1: foundation.**
 - Pointer hit testing, capture, release activation and value changes.
 - Horizontal and vertical stack layout; theme colors and interaction states.
 - Shared quad mesh and shader; headless and OpenGL rendering through OW Graphics.
+- Visible fitted bitmap labels with a shared OW font.
+- Separate LLVM-native retained UI and SDL2 host, without a JVM at runtime.
 - Optional flOW service integration.
 
 ## Quick start
@@ -38,9 +40,10 @@ See [game menu example](examples/game_menu/main.ow) and
 
 ## Current limits
 
-Widget labels are metadata only; text drawing, text fields, hierarchy/clipping,
-keyboard focus, accessibility, animations, responsive anchors and a visual
-editor are future milestones. Uses the Java-hosted OW Graphics backend,
-not a native LLVM GUI runtime. GPU execution must be verified separately.
+The original class API still uses Java-hosted OW Graphics. The new native
+procedural API compiles to LLVM and links SDL2; see [native guide](docs/NATIVE.md).
+Bitmap text currently supports uppercase ASCII, digits and basic punctuation
+(lowercase maps to uppercase). Text fields, hierarchy/clipping, keyboard focus,
+accessibility, animations, responsive anchors and a visual editor are future work.
 
 Dependencies are SHA-pinned in `dependencies.yml` and `dependencies.lock.yml`.

@@ -1,0 +1,25 @@
+import "EditorModel.ow"
+
+# Projects with the same fixed camera as native Graphics.
+fn gizmo_position(world array,id int) -> array:
+  set b: engine_base(id)
+  set depth: 0-world[b+4]
+  if: depth < 100
+    return: [480,300]
+  return: [480+world[b+2]*300/depth,300-world[b+3]*300/depth]
+
+fn gizmo_axis(world array,id int,x int,y int) -> int:
+  set center: gizmo_position(world,id)
+  set dx: x-center[0]
+  set dy: y-center[1]
+  if: dx >= 8
+    if: dx <= 58
+      if: dy >= 0-5
+        if: dy <= 5
+          return: 1
+  if: dy <= 0-8
+    if: dy >= 0-58
+      if: dx >= 0-5
+        if: dx <= 5
+          return: 2
+  return: 0

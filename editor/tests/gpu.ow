@@ -1,4 +1,5 @@
 import "../src/EditorEvents.ow"
+import "../src/EditorSmoke.ow"
 import "../src/EditorLifecycle.ow"
 import "@engine/native-aot/src/Render.ow"
 import "../../src/native/NativeUi.ow"
@@ -21,9 +22,9 @@ main:
     return: 1
   if: native_ui_draw(ui,labels,pointer,theme) < 0
     return: 1
-  call: owui_require(owgfx_pixel(2,500,theme[0]))
-  call: owui_require(owgfx_pixel(12,110,theme[6]))
-  call: owui_require(owgfx_pixel(480,500,1053465))
+  call: owui_require(owedit_pixel(2,500,theme[0]))
+  call: owui_require(owedit_pixel(12,110,theme[6]))
+  call: owui_require(owedit_pixel(480,500,1053465))
   call: owgfx_present()
   call: editor_stop(life,plan)
   if: life[0] != 5

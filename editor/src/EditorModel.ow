@@ -1,0 +1,25 @@
+import "@engine/native-aot/src/Engine.ow"
+
+# Selection, playing, dragging, last mouse X/Y, previous mouse button.
+fn editor_state() -> array:
+  return: [1,0,0,0,0,0]
+
+fn editor_world() -> array:
+  set world: engine_world()
+  set names: array(17,"")
+  set scene: engine_scene_add(world,names,"Main scene")
+  set a: engine_spawn(world,scene,0-650,200,0-2600)
+  set b: engine_spawn(world,scene,650,0,0-2600)
+  set c: engine_spawn(world,scene,0,0-450,0-3500)
+  call: engine_cube(world,a,350,3046784)
+  call: engine_cube(world,b,350,3390888)
+  call: engine_cube(world,c,500,13021014)
+  call: engine_velocity(world,a,100,0,0)
+  return: world
+
+fn editor_clamp(value int,minimum int,maximum int) -> int:
+  if: value < minimum
+    return: minimum
+  if: value > maximum
+    return: maximum
+  return: value

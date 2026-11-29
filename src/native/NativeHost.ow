@@ -1,0 +1,26 @@
+# Only native/build.sh links these stubs to the C host. Interpreter use is invalid.
+# Scalar ABI except text: the link adapter unwraps and releases %ow.string.
+fn owui_open(width int, height int) -> int:
+  return: 0
+fn owui_close() -> int:
+  return: 0
+fn owui_poll() -> int:
+  return: 0
+fn owui_mouse_x() -> int:
+  return: 0
+fn owui_mouse_y() -> int:
+  return: 0
+fn owui_mouse_down() -> int:
+  return: 0
+fn owui_begin(rgb int) -> int:
+  return: 0
+fn owui_rect(x int,y int,w int,h int,rgb int) -> int:
+  return: 0
+fn owui_text(label string,x int,y int,w int,h int,rgb int) -> int:
+  return: 0
+fn owui_present() -> int:
+  return: 0
+fn owui_pixel(x int,y int,rgb int) -> int:
+  return: 0
+fn owui_require(ok int) -> int:
+  return: 0

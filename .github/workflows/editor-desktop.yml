@@ -37,6 +37,8 @@ jobs:
       - if: runner.os == 'macOS'
         run: brew install glfw freetype harfbuzz pkg-config
       - if: runner.os == 'macOS'
+        run: bash ow-ui/editor/native/macos-glfw.sh
+      - if: runner.os == 'macOS'
         working-directory: ow-ui/editor
         run: bash native/desktop-smoke.sh
       - if: runner.os == 'Windows'

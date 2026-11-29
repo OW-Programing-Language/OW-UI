@@ -1,0 +1,24 @@
+import "NativeCanvas.ow"
+
+# panel, normal, hover, active, disabled, track, fill, text (0xRRGGBB).
+fn native_ui_theme() -> array:
+  return: [1515310,3034496,4026035,2067655,4014669,2042685,3390888,16777215]
+
+fn native_ui_color(state array,pointer array,theme array,id int) -> int:
+  set b int: native_ui_base(id)
+  if: state[b] == 1
+    return: theme[0]
+  if: state[b+6] == 0
+    return: theme[4]
+  if: state[b] == 4
+    return: theme[5]
+  if: state[b] == 5
+    return: theme[5]
+  if: pointer[1] == id
+    return: theme[3]
+  if: pointer[0] == id
+    return: theme[2]
+  if: state[b] == 3
+    if: state[b+7] >= 500
+      return: theme[6]
+  return: theme[1]

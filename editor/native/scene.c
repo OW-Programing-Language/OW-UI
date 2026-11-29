@@ -3,6 +3,16 @@
 #include <string.h>
 #include <stdlib.h>
 #include <limits.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+static int replace_scene(const char *from,const char *to){
+#ifdef _WIN32
+    return MoveFileExA(from,to,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0;
+#else
+    return rename(from,to)==0;
+#endif
+}
 static FILE *file;
 static char target[256],temp[272];
 static int writing,remaining;
@@ -35,6 +45,6 @@ int32_t owedit_scene_end(int32_t commit){
     if(!writing&&ok&&fgetc(file)!=EOF)ok=0;
     if(fclose(file)!=0)ok=0;
     file=NULL;
-    if(writing){if(ok&&rename(temp,target)!=0)ok=0;if(!ok)remove(temp);}
+    if(writing){if(ok&&!replace_scene(temp,target))ok=0;if(!ok)remove(temp);}
     return ok;
 }

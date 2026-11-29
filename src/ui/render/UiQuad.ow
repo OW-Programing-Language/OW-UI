@@ -1,0 +1,48 @@
+# Graphics services are injected; one reusable mesh and shader per renderer.
+class UiQuad:
+  field renderer
+  field shaders
+  field meshes
+  field program
+  field mesh
+
+  fn new(renderer, shaders, meshes):
+    set this.renderer: renderer
+    set this.shaders: shaders
+    set this.meshes: meshes
+    set this.program: 0
+    set this.mesh: 0
+
+  fn open():
+    if: this.program > 0
+      return: 0
+    set vertex: "#version 330 core\nlayout(location=0) in vec3 p;\nuniform vec4 uRect;\nvoid main(){gl_Position=vec4(uRect.xy+p.xy*uRect.zw,0.0,1.0);}"
+    set fragment: "#version 330 core\nuniform vec4 uTint;\nout vec4 pixel;\nvoid main(){pixel=uTint;}"
+    set this.program: this.shaders.create(vertex, fragment)
+    if: this.program < 1
+      return: 0
+    set this.mesh: this.meshes.create([0.0,0.0,0.0, 1.0,0.0,0.0, 1.0,1.0,0.0, 0.0,0.0,0.0, 1.0,1.0,0.0, 0.0,1.0,0.0])
+    if: this.mesh < 1
+      call: this.close()
+      return: 0
+    return: 1
+
+  fn close():
+    if: this.mesh > 0
+      call: this.meshes.destroy(this.mesh)
+    if: this.program > 0
+      call: this.shaders.destroy(this.program)
+    set this.mesh: 0
+    set this.program: 0
+    return: 1
+
+  fn draw(canvas, x, y, width, height, color):
+    if: this.mesh < 1
+      return: 0
+    if: this.shaders.bind(this.program) == 0
+      return: 0
+    if: this.shaders.set_vec4(this.program, "uRect", x*2.0/canvas.width-1.0, 1.0-y*2.0/canvas.height, width*2.0/canvas.width, 0.0-height*2.0/canvas.height) == 0
+      return: 0
+    if: this.shaders.set_vec4(this.program, "uTint", color[0], color[1], color[2], color[3]) == 0
+      return: 0
+    return: this.renderer.draw_mesh(this.mesh)

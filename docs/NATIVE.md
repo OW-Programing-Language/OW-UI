@@ -3,22 +3,22 @@
 The procedural native path is separate from the existing class-based flOW /
 OW Graphics API. UI state, hit testing, capture, layouts, themes, rendering
 commands and bitmap glyph definitions are compiled from OW to LLVM machine
-code. SDL2 supplies OS windowing, input and rasterization through a small C ABI.
+code. OW Graphics supplies native GLFW/OpenGL windowing, input and drawing.
 No JVM, JNI, Java interpreter or OW source files are required at runtime.
 
 ## Build (Linux)
 
-Install JDK 17, Maven, Python 3, Clang, pkg-config and SDL2 development headers.
-Build the pinned ow-lang compiler (377b7c18981b9028e7f9dbbda4f6bf6aa8bfed32).
-From the OW-UI root:
+Install JDK 17, Maven, Clang, pkg-config, GLFW and GL development headers.
+Build the pinned ow-lang compiler (d27146caba4dc313bea7ba741e54900aeef87154).
+Check out Graphics e2fcff9bfbe603918f636767156d50217d2a05c8 in ../ow-graphics.
+From the OW-UI root, run `ow deps install` with the pinned compiler, then:
 
 ```sh
 bash native/build.sh ../ow-lang/target/OwIDE.jar examples/native_menu/main.ow target/native-menu
 ./target/native-menu
 ```
 
-The executable links the platform SDL2 library. Windows/macOS packaging is
-not verified. On Linux, install the SDL2 runtime if not already present.
+The executable links GLFW/OpenGL. Windows/macOS packaging is not verified.
 
 ## API
 
@@ -34,15 +34,15 @@ See the interactive example for frame lifecycle and cleanup.
 ## Compiler boundary
 
 OW's existing native backend does not lower objects or Java runtime extensions.
-The build adapter validates and replaces only named host stub definitions in
-generated IR. It unwraps OW-managed UTF-8 strings for synchronous C calls,
-then releases the transferred reference. This is a private pinned ABI, not a
-general-purpose FFI. No compiler or OW-Graphics changes are required.
+The compiler's direct `extern fn` ABI emits C calls and owns UTF-8 cleanup.
+No generated IR is rewritten. The native renderer shares OW Graphics' frame,
+input and rectangle API; only the UI glyph rasterizer is UI-specific.
 
 ## Verification and limits
 
 CI builds a real executable, checks native hit/capture/slider behavior and
 framebuffer glyph colors, runs ASan/UBSan, and checks runtime dependencies.
-The native backend uses SDL2 rather than the current OW Graphics OpenGL 3.3
-Java bridge. The two APIs are not interchangeable. This is not a native port
-of the entire OW Graphics or OW Engine 3D pipeline.
+Both paths use OW Graphics, but their public UI state APIs remain distinct.
+The native backend uses the GLFW/OpenGL AOT subset, not the full Java-hosted
+3D pipeline. GPU sanitizers disable leak detection for external GL drivers;
+the pure OW core runs separately with leak detection enabled.

@@ -1,0 +1,16 @@
+import "../src/ui/font/UiText.ow"
+
+main:
+  set text: new UiText()
+  call: assert(text.code("a") == 65)
+  call: assert(text.code("Z") == 90)
+  call: assert(text.code("9") == 57)
+  call: assert(text.code(" ") == 32)
+  call: assert(text.code("é") == 63)
+  call: assert(ui_font_row(65,0) == 14)
+  call: assert(ui_font_row(65,3) == 31)
+  call: assert(ui_font_row(97,3) == 31)
+  call: assert(ui_font_row(32,0) == 0)
+  call: assert(ui_font_row(65,7) == 0)
+  call: assert(ui_font_row(65,0-1) == 0)
+  print: "PASS: shared bitmap font and code mapping"

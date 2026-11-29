@@ -16,7 +16,7 @@ case "$(uname -s)" in
   MSYS*|MINGW*|UCRT*) read -r -a flags <<< "$(pkg-config --cflags --libs glfw3 glew freetype2 harfbuzz)"; flags+=(-lopengl32) ;;
   *) read -r -a flags <<< "$(pkg-config --cflags --libs glfw3 gl freetype2 harfbuzz)" ;;
 esac
-sanitize=()
+sanitize=(-g0) # Bash 3.2 on macOS treats empty arrays as unbound under set -u
 if [ "${OWUI_SANITIZE:-0}" = 1 ]; then
   sanitize=(-fsanitize=address,undefined -fno-omit-frame-pointer -g)
 fi

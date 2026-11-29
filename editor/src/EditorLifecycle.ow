@@ -1,0 +1,39 @@
+import "@flow/src/native/Flow.ow"
+import "../../src/native/NativeHost.ow"
+
+fn editor_plan() -> array:
+  set graph: flow_native_graph()
+  set names: array(33,"")
+  call: flow_native_register(graph,names,"editor")
+  call: flow_native_register(graph,names,"ui")
+  call: flow_native_register(graph,names,"engine")
+  call: flow_native_register(graph,names,"graphics")
+  call: flow_native_require(graph,names,"editor","ui")
+  call: flow_native_require(graph,names,"editor","engine")
+  call: flow_native_require(graph,names,"ui","graphics")
+  call: flow_native_require(graph,names,"engine","graphics")
+  return: flow_native_plan(graph)
+
+fn editor_stop(life array,plan array) -> int:
+  call: flow_native_shutdown(life)
+  while: flow_native_next_stop(life,plan) > 0
+    set id: flow_native_next_stop(life,plan)
+    if: id == 4
+      call: owgfx_close()
+    call: flow_native_stopped(life,plan,id)
+  return: 1
+
+fn editor_boot(life array,plan array) -> int:
+  if: flow_native_begin(life,plan) == 0
+    return: 0
+  while: flow_native_next_start(life,plan) > 0
+    set id: flow_native_next_start(life,plan)
+    set result int: 0
+    if: id == 4
+      if: owgfx_open(960,600,"OW Editor / Native prototype") == 0
+        set result: 0-1
+    call: flow_native_started(life,plan,id,result)
+  if: life[0] != 2
+    call: editor_stop(life,plan)
+    return: 0
+  return: 1

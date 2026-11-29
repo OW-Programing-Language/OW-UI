@@ -46,9 +46,15 @@ jobs:
           path-type: inherit
           install: mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-glfw mingw-w64-ucrt-x86_64-glew mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-harfbuzz mingw-w64-ucrt-x86_64-binutils
       - if: runner.os == 'Windows'
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path ow-ui/editor/target
+      - if: runner.os == 'Windows'
         uses: f3d-app/install-mesa-windows-action@b78081f8331c5d49d71b221ca13a25fd97dac165 # v3
         with:
           path: ${{ github.workspace }}/ow-ui/editor/target
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: if (!(Test-Path ow-ui/editor/target/opengl32.dll)) { throw 'Mesa driver missing' }
       - if: runner.os == 'Windows'
         shell: msys2 {0}
         working-directory: ow-ui/editor

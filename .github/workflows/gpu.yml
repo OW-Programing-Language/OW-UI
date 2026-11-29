@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: OW-Programing-Language/OW-Graphics
-          ref: 46aee21b726ef41573049f5d7657870970b41b8b
+          ref: e2fcff9bfbe603918f636767156d50217d2a05c8
           path: ow-graphics
       - uses: actions/setup-java@v4
         with:

@@ -25,6 +25,8 @@ class PortableView:
     return: this.renderer.close()
 
   fn sync(state,labels,pointer):
+    if: this.canvas.count > state[0]
+      set this.canvas: new UiCanvas(state[1],state[2])
     call: this.canvas.resize(state[1],state[2])
     set kinds: ["","panel","button","toggle","slider","progress"]
     set id int: 1
@@ -33,6 +35,7 @@ class PortableView:
       if: this.canvas.exists(id) == 0
         call: this.canvas.add(kinds[state[b]],labels[id],state[b+1],state[b+2],state[b+3],state[b+4])
       set w: this.canvas.widget(id)
+      set w.kind: kinds[state[b]]
       set w.label: labels[id]
       set w.rect.x: state[b+1]
       set w.rect.y: state[b+2]

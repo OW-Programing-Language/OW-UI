@@ -1,0 +1,48 @@
+import "UiWidget.ow"
+
+# ID zero is reserved. IDs are stable for the lifetime of this canvas.
+class UiCanvas:
+  field widgets
+  field count
+  field width
+  field height
+
+  fn new(width, height):
+    call: assert(width > 0, "positive canvas width")
+    call: assert(height > 0, "positive canvas height")
+    set this.width: width
+    set this.height: height
+    set this.widgets: array(129, 0)
+    set this.count: 0
+
+  fn add(kind, label, x, y, width, height):
+    if: this.count >= 128
+      return: 0
+    set rect: new UiRect(x, y, width, height)
+    if: rect.valid() == 0
+      return: 0
+    set this.count: this.count + 1
+    set widgets: this.widgets
+    set widgets[this.count]: new UiWidget(kind, label, rect)
+    return: this.count
+
+  fn exists(id):
+    if: id < 1
+      return: 0
+    if: id > this.count
+      return: 0
+    return: 1
+
+  fn widget(id):
+    if: this.exists(id) == 0
+      return: 0
+    return: this.widgets[id]
+
+  fn resize(width, height):
+    if: width <= 0
+      return: 0
+    if: height <= 0
+      return: 0
+    set this.width: width
+    set this.height: height
+    return: 1

@@ -1,4 +1,5 @@
 #include "graphics.h"
+#include "unicode.h"
 extern int32_t ui_font_row(int32_t code,int32_t row);
 #include <stddef.h>
 
@@ -8,6 +9,7 @@ static int min(int a, int b) { return a < b ? a : b; }
 int32_t owui_text_utf8(const char *text, int32_t x, int32_t y,
                       int32_t w, int32_t h, int32_t rgb) {
     if (!owgfx_window || !text || w < 1 || h < 1) return 0;
+    if (ui_face) return owui_unicode_draw(text,x,y,w,h,rgb);
     int count = 0;
     for (const unsigned char *p = (const unsigned char *)text; *p; ++p) {
         if (lead(*p)) {

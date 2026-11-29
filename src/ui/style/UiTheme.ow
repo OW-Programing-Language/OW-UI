@@ -6,6 +6,7 @@ class UiTheme:
   field disabled
   field track
   field fill
+  field text_color
 
   fn new():
     set this.panel: [0.09, 0.12, 0.18, 1.0]
@@ -15,6 +16,7 @@ class UiTheme:
     set this.disabled: [0.24, 0.26, 0.30, 1.0]
     set this.track: [0.12, 0.17, 0.24, 1.0]
     set this.fill: [0.20, 0.74, 0.66, 1.0]
+    set this.text_color: [1.0, 1.0, 1.0, 1.0]
 
   fn color(w, id, pointer):
     if: w.kind == "panel"

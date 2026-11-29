@@ -3,6 +3,7 @@ import "../core/UiCanvas.ow"
 import "../input/UiPointer.ow"
 import "../style/UiTheme.ow"
 import "UiRenderer.ow"
+import "PortablePalette.ow"
 
 # Compatibility view only; the portable arrays remain authoritative.
 class PortableView:
@@ -44,3 +45,15 @@ class PortableView:
     set this.pointer.hovered: pointer[0]
     set this.pointer.captured: pointer[1]
     return: 1
+
+  fn draw(state,labels,pointer,palette):
+    call: this.sync(state,labels,pointer)
+    set this.theme.panel: portable_rgba(palette[0])
+    set this.theme.normal: portable_rgba(palette[1])
+    set this.theme.hover: portable_rgba(palette[2])
+    set this.theme.active: portable_rgba(palette[3])
+    set this.theme.disabled: portable_rgba(palette[4])
+    set this.theme.track: portable_rgba(palette[5])
+    set this.theme.fill: portable_rgba(palette[6])
+    set this.theme.text_color: portable_rgba(palette[7])
+    return: this.renderer.draw(this.canvas,this.theme,this.pointer)

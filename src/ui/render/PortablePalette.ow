@@ -1,0 +1,6 @@
+# Interpreted adapter: preserve the same RGB palette as LLVM native UI.
+fn portable_rgba(rgb):
+  set red int: floor(rgb/65536.0)
+  set green int: floor((rgb-red*65536)/256.0)
+  set blue int: rgb-red*65536-green*256
+  return: [red/255.0,green/255.0,blue/255.0,1.0]

@@ -1,0 +1,18 @@
+import "../src/EditorModel.ow"
+import "../src/Browser.ow"
+
+main:
+  set world: editor_world()
+  if: editor_scene_save(world,"scene.owscene") != 1
+    return: 1
+  if: owedit_assets_refresh() < 1
+    return: 1
+  set b: engine_base(1)
+  set world[b+2]: 123
+  if: browser_load(world,0) != 1
+    return: 1
+  if: world[b+2] != 0-650
+    return: 1
+  if: browser_load(world,99) != 0
+    return: 1
+  print: "PASS: scene browser"

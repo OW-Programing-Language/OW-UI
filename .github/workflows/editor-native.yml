@@ -47,7 +47,11 @@ jobs:
           ./target/browser
           bash ../native/build.sh "$jar" tests/gpu.ow target/gpu
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./target/gpu
+          bash ../native/build.sh "$jar" tests/integration.ow target/integration
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./target/integration
           bash ../native/build.sh "$jar" main.ow target/ow-editor native/scene.c native/browser.c
+          ldd target/ow-editor | tee target/native-deps.txt
+          ! grep -Ei 'libjvm|libjava' target/native-deps.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ow-editor-linux-x64

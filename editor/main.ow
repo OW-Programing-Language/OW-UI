@@ -1,4 +1,6 @@
 import "src/EditorEvents.ow"
+import "src/EditorCommands.ow"
+import "src/GizmoRender.ow"
 import "src/EditorLifecycle.ow"
 import "@engine/native-aot/src/Render.ow"
 import "../src/native/NativeUi.ow"
@@ -17,9 +19,14 @@ main:
   set theme: native_ui_theme()
   set controls: editor_controls(ui,labels)
   call: editor_sync(world,editor,ui,controls)
+  set history: editor_history()
+  set meta: [0,0,0,0,0]
+  call: history_record(world,history,meta)
+  call: owedit_assets_refresh()
   while: owgfx_poll() == 1
     set elapsed: owgfx_frame_ms()
     call: editor_event(world,editor,ui,labels,controls,pointer,owgfx_mouse_x(),owgfx_mouse_y(),owgfx_mouse_down())
+    call: editor_commands(world,editor,ui,labels,controls,pointer,history,meta,owgfx_mouse_down())
     if: editor[1] == 1
       call: engine_update(world,ticks,elapsed)
       call: editor_sync(world,editor,ui,controls)
@@ -29,5 +36,7 @@ main:
     if: native_ui_draw(ui,labels,pointer,theme) < 0
       call: editor_stop(life,plan)
       return: 1
+    call: gizmo_draw(world,editor)
+    call: browser_draw(meta[3])
     call: owgfx_present()
   call: editor_stop(life,plan)

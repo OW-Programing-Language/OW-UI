@@ -1,0 +1,32 @@
+# Logical pixels, origin top-left; right and bottom edges are exclusive.
+class UiRect:
+  field x
+  field y
+  field width
+  field height
+
+  fn new(x, y, width, height):
+    set this.x: x
+    set this.y: y
+    set this.width: width
+    set this.height: height
+
+  fn valid():
+    if: this.width <= 0
+      return: 0
+    if: this.height <= 0
+      return: 0
+    return: 1
+
+  fn contains(x, y):
+    if: this.valid() == 0
+      return: 0
+    if: x < this.x
+      return: 0
+    if: y < this.y
+      return: 0
+    if: x >= this.x + this.width
+      return: 0
+    if: y >= this.y + this.height
+      return: 0
+    return: 1

@@ -24,6 +24,7 @@ main:
         set labels[toggle]: "Music OFF"
     call: native_ui_set_value(state,progress,native_ui_value(state,volume))
     call: owui_require(owui_begin(527380))
-    call: owui_require(native_ui_draw(state,labels,pointer,theme) >= 0)
+    if: native_ui_draw(state,labels,pointer,theme) < 0
+      call: owui_require(0)
     call: owui_require(owui_present())
   call: owui_close()

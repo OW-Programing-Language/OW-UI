@@ -2,7 +2,7 @@ import "@engine/native-aot/src/Engine.ow"
 
 # Selection, playing, dragging, last mouse X/Y, previous mouse button.
 fn editor_state() -> array:
-  return: [1,0,0,0,0,0]
+  return: [1,0,0,0,0,0,0]
 
 fn editor_world() -> array:
   set world: engine_world()

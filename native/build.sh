@@ -5,21 +5,17 @@ if [ "$#" -ne 3 ]; then
   exit 2
 fi
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+graphics="${OW_GRAPHICS_DIR:-$root/../ow-graphics}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-jar="$1"
-source="$2"
-out="$3"
-mkdir -p "$(dirname "$out")"
-java -jar "$jar" llvm "$source" "$tmp/raw.ll"
-python3 "$root/native/link_abi.py" "$tmp/raw.ll" "$tmp/linked.ll"
-read -r -a cflags <<< "$(pkg-config --cflags sdl2)"
-read -r -a libs <<< "$(pkg-config --libs sdl2)"
-# Set OWUI_SANITIZE=1 for memory-safety CI builds.
+mkdir -p "$(dirname "$3")"
+java -jar "$1" llvm "$2" "$tmp/main.ll"
+read -r -a flags <<< "$(pkg-config --cflags --libs glfw3 gl)"
 sanitize=()
 if [ "${OWUI_SANITIZE:-0}" = 1 ]; then
   sanitize=(-fsanitize=address,undefined -fno-omit-frame-pointer -g)
 fi
-clang -O2 "${sanitize[@]}" "${cflags[@]}" "$tmp/linked.ll" \
-  "$root/native/window.c" "$root/native/draw.c" "$root/native/text.c" \
-  "${libs[@]}" -o "$out"
+clang -O2 "${sanitize[@]}" -I"$graphics/native-aot" "$tmp/main.ll" \
+  "$graphics/native-aot/window.c" "$graphics/native-aot/shaders.c" \
+  "$graphics/native-aot/frame.c" "$graphics/native-aot/primitives.c" \
+  "$root/native/text.c" "$root/native/require.c" "${flags[@]}" -o "$3"

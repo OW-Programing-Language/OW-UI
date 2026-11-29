@@ -31,11 +31,13 @@ class UiText:
     set x float: rect.x + (rect.width - (count * 6.0 - 1.0) * scale) / 2.0
     set y float: rect.y + (rect.height - 7.0 * scale) / 2.0
     set i int: 0
+    set drawn int: 0
     while: i < count
       set code int: this.code(char_at(label, i))
       if: code != 32
         if: quad.draw_glyph(canvas, x, y, scale, ui_font_rows(code), color) == 0
           return: 0 - 1
+        set drawn: drawn + 1
       set x: x + 6.0 * scale
       set i: i + 1
-    return: count
+    return: drawn

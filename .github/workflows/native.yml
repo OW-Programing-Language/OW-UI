@@ -1,0 +1,41 @@
+name: Verify LLVM-native OW UI
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ow-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/ow-lang
+          ref: 377b7c18981b9028e7f9dbbda4f6bf6aa8bfed32
+          path: ow-lang
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: ow-lang/pom.xml
+      - run: mvn -B -q -f ow-lang/pom.xml -DskipTests install
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq clang libsdl2-dev xvfb
+      - name: Compile and run native UI
+        working-directory: ow-ui
+        run: |
+          bash native/build.sh ../ow-lang/target/OwIDE.jar examples/native_menu/main.ow target/native-menu
+          bash native/build.sh ../ow-lang/target/OwIDE.jar tests/native_smoke.ow target/native-smoke
+          SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software ./target/native-smoke
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 ./target/native-smoke
+          OWUI_SANITIZE=1 bash native/build.sh ../ow-lang/target/OwIDE.jar tests/native_smoke.ow target/native-sanitized
+          SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./target/native-sanitized
+          ldd target/native-menu | tee target/native-deps.txt
+          ! grep -Ei 'libjvm|libjava' target/native-deps.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ow-ui-native-linux-x64
+          path: ow-ui/target/native-menu

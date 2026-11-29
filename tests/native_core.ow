@@ -1,0 +1,23 @@
+import "../src/native/NativePointer.ow"
+import "../src/native/NativeStack.ow"
+import "../src/ui/font/Font.ow"
+
+main:
+  set state: native_ui_canvas(320,240)
+  set labels: array(129,"")
+  set pointer: native_ui_pointer()
+  set a: native_ui_add(state,labels,2,"A",0,0,40,30)
+  set b: native_ui_add(state,labels,4,"B",0,0,100,20)
+  if: native_ui_stack(state,[a,b],10,10,5,1) != 1
+    return: 1
+  if: native_ui_hit(state,20,20) != a
+    return: 1
+  call: native_ui_update(state,pointer,20,20,1)
+  if: native_ui_update(state,pointer,20,20,0) != a
+    return: 1
+  call: native_ui_update(state,pointer,60,50,1)
+  if: native_ui_value(state,b) != 500
+    return: 1
+  if: ui_font_row(65,3) != 31
+    return: 1
+  print: "PASS: native UI core memory and input"

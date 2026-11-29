@@ -1,0 +1,41 @@
+import "Font.ow"
+
+class UiText:
+  fn new():
+    return: 0
+
+  fn code(character):
+    set letters: index_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ", upper(character))
+    if: letters >= 0
+      return: 65 + letters
+    set digits: index_of("0123456789", character)
+    if: digits >= 0
+      return: 48 + digits
+    set symbols: index_of(" !.-:/+%", character)
+    if: symbols >= 0
+      set codes: [32,33,46,45,58,47,43,37]
+      return: codes[symbols]
+    return: 63
+
+  fn draw(quad, canvas, rect, label, color):
+    set count int: len(label)
+    if: count == 0
+      return: 0
+    set scale float: 3.0
+    if: (rect.height - 4.0) / 7.0 < scale
+      set scale: (rect.height - 4.0) / 7.0
+    if: (rect.width - 4.0) / (count * 6.0 - 1.0) < scale
+      set scale: (rect.width - 4.0) / (count * 6.0 - 1.0)
+    if: scale < 1.0
+      return: 0
+    set x float: rect.x + (rect.width - (count * 6.0 - 1.0) * scale) / 2.0
+    set y float: rect.y + (rect.height - 7.0 * scale) / 2.0
+    set i int: 0
+    while: i < count
+      set code int: this.code(char_at(label, i))
+      if: code != 32
+        if: quad.draw_glyph(canvas, x, y, scale, ui_font_rows(code), color) == 0
+          return: 0 - 1
+      set x: x + 6.0 * scale
+      set i: i + 1
+    return: count

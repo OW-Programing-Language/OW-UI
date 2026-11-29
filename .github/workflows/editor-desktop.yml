@@ -45,3 +45,18 @@ jobs:
           msystem: UCRT64
           path-type: inherit
           install: mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-glfw mingw-w64-ucrt-x86_64-glew mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-harfbuzz mingw-w64-ucrt-x86_64-binutils
+      - if: runner.os == 'Windows'
+        uses: f3d-app/install-mesa-windows-action@b78081f8331c5d49d71b221ca13a25fd97dac165 # v3
+        with:
+          path: ${{ github.workspace }}/ow-ui/editor/target
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        working-directory: ow-ui/editor
+        run: bash native/desktop-smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ow-editor-desktop-${{ matrix.os }}
+          path: |
+            ow-ui/editor/target/ow-editor*
+            ow-ui/editor/target/editor-smoke.log
+            ow-ui/editor/target/native-deps.txt

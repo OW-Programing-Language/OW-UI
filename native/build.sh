@@ -15,7 +15,11 @@ sanitize=()
 if [ "${OWUI_SANITIZE:-0}" = 1 ]; then
   sanitize=(-fsanitize=address,undefined -fno-omit-frame-pointer -g)
 fi
+extra=()
+if [ "${OW_EDITOR_HOST:-0}" = 1 ]; then
+  extra=("$root/editor/native/scene.c" "$root/editor/native/browser.c")
+fi
 clang -O2 "${sanitize[@]}" -I"$graphics/native-aot" "$tmp/main.ll" \
   "$graphics/native-aot/window.c" "$graphics/native-aot/shaders.c" \
   "$graphics/native-aot/frame.c" "$graphics/native-aot/primitives.c" \
-  "$root/native/text.c" "$root/native/require.c" "${flags[@]}" -o "$3"
+  "$root/native/text.c" "$root/native/require.c" "${extra[@]}" "${flags[@]}" -o "$3"

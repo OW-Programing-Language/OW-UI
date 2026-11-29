@@ -16,8 +16,8 @@ class UiQuad:
   fn open():
     if: this.program > 0
       return: 0
-    set vertex: "#version 330 core\nlayout(location=0) in vec3 p;\nuniform vec4 uRect;\nvoid main(){gl_Position=vec4(uRect.xy+p.xy*uRect.zw,0.0,1.0);}"
-    set fragment: "#version 330 core\nuniform vec4 uTint;\nout vec4 pixel;\nvoid main(){pixel=uTint;}"
+    set vertex: "#version 330 core\nlayout(location=0) in vec3 p;\nuniform vec4 uRect;\nout vec2 vLocal;\nvoid main(){vLocal=p.xy;gl_Position=vec4(uRect.xy+p.xy*uRect.zw,0.0,1.0);}"
+    set fragment: "#version 330 core\nuniform vec4 uTint;\nuniform int uGlyph;\nuniform vec4 uRowsA;\nuniform vec4 uRowsB;\nin vec2 vLocal;\nout vec4 pixel;\nvoid main(){if(uGlyph==1){int row=clamp(int(vLocal.y*7.0),0,6);int col=clamp(int(vLocal.x*5.0),0,4);int bits=int(row<4?uRowsA[row]:uRowsB[row-4]);if((bits & (1 << (4-col)))==0)discard;}pixel=uTint;}"
     set this.program: this.shaders.create(vertex, fragment)
     if: this.program < 1
       return: 0
@@ -36,7 +36,7 @@ class UiQuad:
     set this.program: 0
     return: 1
 
-  fn draw(canvas, x, y, width, height, color):
+  fn prepare(canvas, x, y, width, height, color):
     if: this.mesh < 1
       return: 0
     if: this.shaders.bind(this.program) == 0
@@ -44,5 +44,23 @@ class UiQuad:
     if: this.shaders.set_vec4(this.program, "uRect", x*2.0/canvas.width-1.0, 1.0-y*2.0/canvas.height, width*2.0/canvas.width, 0.0-height*2.0/canvas.height) == 0
       return: 0
     if: this.shaders.set_vec4(this.program, "uTint", color[0], color[1], color[2], color[3]) == 0
+      return: 0
+    return: 1
+
+  fn draw(canvas, x, y, width, height, color):
+    if: this.prepare(canvas, x, y, width, height, color) == 0
+      return: 0
+    if: this.shaders.set_int(this.program, "uGlyph", 0) == 0
+      return: 0
+    return: this.renderer.draw_mesh(this.mesh)
+
+  fn draw_glyph(canvas, x, y, scale, rows, color):
+    if: this.prepare(canvas, x, y, 5.0*scale, 7.0*scale, color) == 0
+      return: 0
+    if: this.shaders.set_int(this.program, "uGlyph", 1) == 0
+      return: 0
+    if: this.shaders.set_vec4(this.program, "uRowsA", rows[0]*1.0, rows[1]*1.0, rows[2]*1.0, rows[3]*1.0) == 0
+      return: 0
+    if: this.shaders.set_vec4(this.program, "uRowsB", rows[4]*1.0, rows[5]*1.0, rows[6]*1.0, 0.0) == 0
       return: 0
     return: this.renderer.draw_mesh(this.mesh)

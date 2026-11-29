@@ -1,0 +1,46 @@
+import "../../native/NativeCore.ow"
+import "../core/UiCanvas.ow"
+import "../input/UiPointer.ow"
+import "../style/UiTheme.ow"
+import "UiRenderer.ow"
+
+# Compatibility view only; the portable arrays remain authoritative.
+class PortableView:
+  field canvas
+  field pointer
+  field theme
+  field renderer
+
+  fn new(renderer,shaders,meshes,width,height):
+    set this.canvas: new UiCanvas(width,height)
+    set this.pointer: new UiPointer()
+    set this.theme: new UiTheme()
+    set this.renderer: new UiRenderer(renderer,shaders,meshes)
+
+  fn open():
+    return: this.renderer.open()
+
+  fn close():
+    return: this.renderer.close()
+
+  fn sync(state,labels,pointer):
+    call: this.canvas.resize(state[1],state[2])
+    set kinds: ["","panel","button","toggle","slider","progress"]
+    set id int: 1
+    while: id <= state[0]
+      set b int: native_ui_base(id)
+      if: this.canvas.exists(id) == 0
+        call: this.canvas.add(kinds[state[b]],labels[id],state[b+1],state[b+2],state[b+3],state[b+4])
+      set w: this.canvas.widget(id)
+      set w.label: labels[id]
+      set w.rect.x: state[b+1]
+      set w.rect.y: state[b+2]
+      set w.rect.width: state[b+3]
+      set w.rect.height: state[b+4]
+      set w.visible: state[b+5]
+      set w.enabled: state[b+6]
+      call: w.set_value(state[b+7]/1000.0)
+      set id: id+1
+    set this.pointer.hovered: pointer[0]
+    set this.pointer.captured: pointer[1]
+    return: 1

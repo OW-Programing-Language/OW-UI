@@ -1,0 +1,24 @@
+class UiHitTest:
+  fn new():
+    return: 0
+
+  fn at(canvas, x, y):
+    if: x < 0
+      return: 0
+    if: y < 0
+      return: 0
+    if: x >= canvas.width
+      return: 0
+    if: y >= canvas.height
+      return: 0
+    set id int: canvas.count
+    while: id > 0
+      set w: canvas.widget(id)
+      if: w.visible == 1
+        if: w.rect.contains(x, y) == 1
+          if: w.interactive() == 1
+            return: id
+          # Visible non-interactive widgets block input behind them.
+          return: 0
+      set id: id - 1
+    return: 0

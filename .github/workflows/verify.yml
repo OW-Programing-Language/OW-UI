@@ -1,0 +1,36 @@
+name: Verify OW UI
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+jobs:
+  headless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ow-ui
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/ow-lang
+          ref: 377b7c18981b9028e7f9dbbda4f6bf6aa8bfed32
+          path: ow-lang
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: ow-lang/pom.xml
+      - name: Build OW
+        run: mvn -B -q -f ow-lang/pom.xml -DskipTests install
+      - name: Resolve dependencies and verify contracts
+        working-directory: ow-ui
+        run: |
+          java -jar ../ow-lang/target/OwIDE.jar deps install
+          git diff --exit-code -- dependencies.lock.yml
+          for test in tests/headless_*.ow; do
+            java -jar ../ow-lang/target/OwIDE.jar check "$test"
+            java -jar ../ow-lang/target/OwIDE.jar run "$test"
+          done
+          java -jar ../ow-lang/target/OwIDE.jar check examples/game_menu/main.ow

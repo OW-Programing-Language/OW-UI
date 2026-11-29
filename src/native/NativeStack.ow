@@ -1,0 +1,27 @@
+import "NativeCanvas.ow"
+
+fn native_ui_stack(state array, ids array, x int, y int, gap int, vertical int) -> int:
+  if: gap < 0
+    return: 0
+  set i int: 0
+  while: i < len(ids)
+    if: native_ui_exists(state,ids[i]) == 0
+      return: 0
+    set j int: 0
+    while: j < i
+      if: ids[j] == ids[i]
+        return: 0
+      set j: j + 1
+    set i: i + 1
+  set i: 0
+  while: i < len(ids)
+    set b int: native_ui_base(ids[i])
+    if: state[b+5] == 1
+      set state[b+1]: x
+      set state[b+2]: y
+      if: vertical == 1
+        set y: y + state[b+4] + gap
+      else:
+        set x: x + state[b+3] + gap
+    set i: i + 1
+  return: 1

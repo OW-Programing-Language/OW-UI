@@ -1,0 +1,31 @@
+import "../src/EditorEvents.ow"
+import "../src/EditorLifecycle.ow"
+import "@engine/native-aot/src/Render.ow"
+import "../../src/native/NativeUi.ow"
+
+main:
+  set life: flow_native_lifecycle()
+  set plan: editor_plan()
+  if: editor_boot(life,plan) == 0
+    return: 1
+  set world: editor_world()
+  set editor: editor_state()
+  set ui: native_ui_canvas(960,600)
+  set labels: array(129,"")
+  set pointer: native_ui_pointer()
+  set theme: native_ui_theme()
+  set controls: editor_controls(ui,labels)
+  call: editor_sync(world,editor,ui,controls)
+  call: owui_require(owgfx_begin(0))
+  if: engine_render(world,1053465) != 3
+    return: 1
+  if: native_ui_draw(ui,labels,pointer,theme) < 0
+    return: 1
+  call: owui_require(owgfx_pixel(2,500,theme[0]))
+  call: owui_require(owgfx_pixel(12,110,theme[6]))
+  call: owui_require(owgfx_pixel(480,500,1053465))
+  call: owgfx_present()
+  call: editor_stop(life,plan)
+  if: life[0] != 5
+    return: 1
+  print: "PASS: native editor viewport, hierarchy and lifecycle"

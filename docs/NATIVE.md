@@ -8,9 +8,9 @@ No JVM, JNI, Java interpreter or OW source files are required at runtime.
 
 ## Build (Linux)
 
-Install JDK 17, Maven, Clang, pkg-config, GLFW and GL development headers.
-Build the pinned ow-lang compiler (d27146caba4dc313bea7ba741e54900aeef87154).
-Check out Graphics e2fcff9bfbe603918f636767156d50217d2a05c8 in ../ow-graphics.
+Install JDK 17, Maven, Clang, pkg-config, GLFW, GL, FreeType and HarfBuzz development headers.
+Build the pinned ow-lang compiler (b1a5078e4a8fa6ca8837dcb3411974b834c68667).
+Check out Graphics 51315790e33b08ef74f8e6c2a90b69ef922c5e00 in ../ow-graphics.
 From the OW-UI root, run `ow deps install` with the pinned compiler, then:
 
 ```sh
@@ -33,7 +33,7 @@ See the interactive example for frame lifecycle and cleanup.
 
 ## Compiler boundary
 
-OW's existing native backend does not lower objects or Java runtime extensions.
+OW supports a restricted @Native object subset; Java runtime extensions remain interpreter-only.
 The compiler's direct `extern fn` ABI emits C calls and owns UTF-8 cleanup.
 No generated IR is rewritten. The native renderer shares OW Graphics' frame,
 input and rectangle API; only the UI glyph rasterizer is UI-specific.

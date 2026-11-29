@@ -5,6 +5,14 @@ import "EditorSelection.ow"
 # Meta: history cursor/count, prior mouse state, asset page, prior play state.
 fn editor_commands(world array,editor array,ui array,labels string_array,controls array,pointer array,history array,meta array,down int) -> int:
   set clicked: pointer[3]
+  if: editor[1] == 1
+    if: meta[4] == 0
+      call: history_record(world,history,meta)
+  if: editor[1] == 0
+    if: meta[4] == 1
+      call: history_copy(world,history,meta[0],1)
+      call: editor_sync(world,editor,ui,controls)
+  set meta[4]: editor[1]
   if: editor[1] == 0
     if: clicked == controls[7]
       call: history_move(world,history,meta,0-1)

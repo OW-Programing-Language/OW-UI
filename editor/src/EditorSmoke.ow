@@ -1,0 +1,44 @@
+import "EditorModel.ow"
+import "../../src/native/NativeUi.ow"
+
+extern fn owedit_smoke_mode() -> int
+extern fn owedit_pixel(x int,y int,rgb int) -> int
+
+# Deterministic pointer events sent through the real editor frame loop.
+fn editor_smoke_input(frame int) -> array:
+  if: frame < 2
+    return: [50,160,1-frame]
+  if: frame < 4
+    return: [865,155,3-frame]
+  if: frame < 6
+    return: [220,20,5-frame]
+  if: frame < 8
+    return: [330,20,7-frame]
+  if: frame < 10
+    return: [480,20,9-frame]
+  if: frame < 12
+    return: [480,20,11-frame]
+  return: [600,20,13-frame]
+
+fn editor_smoke_check(world array,editor array,theme array,frame int) -> int:
+  call: owui_require(owedit_pixel(2,500,theme[0]))
+  set b: engine_base(2)
+  if: frame >= 1
+    if: editor[0] != 2
+      call: owui_require(0)
+  if: frame == 3
+    if: world[b+2] != 0
+      call: owui_require(0)
+  if: frame == 5
+    if: world[b+2] != 650
+      call: owui_require(0)
+  if: frame == 7
+    if: world[b+2] != 0
+      call: owui_require(0)
+  if: frame == 9
+    if: editor[1] != 1
+      call: owui_require(0)
+  if: frame >= 11
+    if: editor[1] != 0
+      call: owui_require(0)
+  return: 1

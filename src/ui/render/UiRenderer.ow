@@ -30,7 +30,12 @@ class UiRenderer:
         if: this.quad.draw(canvas, r.x, r.y, r.width, r.height, color) == 0
           return: 0 - 1
         set count: count + 1
-        if: w.kind == "slider" or w.kind == "progress"
+        set fills int: 0
+        if: w.kind == "slider"
+          set fills: 1
+        if: w.kind == "progress"
+          set fills: 1
+        if: fills == 1
           if: w.value > 0.0
             if: this.quad.draw(canvas, r.x, r.y, r.width*w.value, r.height, theme.fill) == 0
               return: 0 - 1

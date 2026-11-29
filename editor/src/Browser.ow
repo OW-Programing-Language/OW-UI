@@ -1,0 +1,21 @@
+import "SceneIO.ow"
+import "../../src/native/NativeHost.ow"
+
+extern fn owedit_assets_refresh() -> int
+extern fn owedit_assets_count() -> int
+extern fn owedit_asset_label(index int,x int,y int,w int,h int) -> int
+extern fn owedit_asset_open(index int) -> int
+
+fn browser_draw(page int) -> int:
+  set i: 0
+  while: i < 5
+    set index: page*5+i
+    if: index < owedit_assets_count()
+      call: owedit_asset_label(index,12,322+i*32,166,28)
+    set i: i+1
+  return: 1
+
+fn browser_load(world array,index int) -> int:
+  if: owedit_asset_open(index) == 0
+    return: 0
+  return: editor_scene_read(world)

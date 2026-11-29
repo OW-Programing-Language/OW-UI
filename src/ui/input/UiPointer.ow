@@ -1,0 +1,47 @@
+import "UiHitTest.ow"
+
+class UiPointer:
+  field hit
+  field hovered
+  field captured
+  field down
+  field clicked
+  field changed
+
+  fn new():
+    set this.hit: new UiHitTest()
+    set this.hovered: 0
+    set this.captured: 0
+    set this.down: 0
+    set this.clicked: 0
+    set this.changed: 0
+
+  fn update(canvas, x, y, pressed):
+    set this.clicked: 0
+    set this.changed: 0
+    set this.hovered: this.hit.at(canvas, x, y)
+    if: pressed == 1
+      if: this.down == 0
+        set this.captured: this.hovered
+      if: this.captured > 0
+        set w: canvas.widget(this.captured)
+        if: w.interactive() == 1
+          if: w.kind == "slider"
+            set before: w.value
+            call: w.set_value((x - w.rect.x) * 1.0 / w.rect.width)
+            if: before != w.value
+              set this.changed: this.captured
+    else:
+      if: this.down == 1
+        if: this.captured > 0
+          if: this.hovered == this.captured
+            set w: canvas.widget(this.captured)
+            if: w.kind == "button"
+              set this.clicked: this.captured
+            if: w.kind == "toggle"
+              call: w.set_value(1.0 - w.value)
+              set this.changed: this.captured
+              set this.clicked: this.captured
+      set this.captured: 0
+    set this.down: pressed
+    return: this.clicked
